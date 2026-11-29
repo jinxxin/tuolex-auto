@@ -21,14 +21,12 @@
 - lint / i18n 一致性 / 功能安全单测 / 前端构建 / 服务端类型检查 / 容器构建与冒烟
 - 手工冒烟：粘贴 URL 不自动成链、保存刷新、只读预览、控制台无 duplicate extension
 
-## 说明
-
-- 依赖告警的修复不等同于安全认证；自托管部署的安全加固仍是部署方责任（见 [SECURITY.md](../SECURITY.md)）。
-
 ## 许可
 
-Apache-2.0。标准文本不随本仓库分发。
+依赖告警的修复不等同于安全认证；自托管部署的安全加固仍是部署方责任（见 SECURITY.md）。
 名称与标识使用见 [TRADEMARKS.md](../TRADEMARKS.md)。
+
+Apache-2.0。标准文本不随本仓库分发。
 
 ---
 
@@ -54,12 +52,9 @@ Dependency security patch. Editor dependencies only; no functional changes.
 - lint / i18n parity / functional-safety unit tests / frontend build / server typecheck / container build + smoke
 - Manual smoke: pasted URL not auto-linked, save & reload, read-only preview, no duplicate extension warnings
 
-## Note
-
-- Clearing a dependency advisory is not a security certification; hardening of a self-hosted deployment
-  remains the deployer's responsibility (see [SECURITY.md](../SECURITY.md)).
-
 ## License
 
+Clearing a dependency advisory is not a security certification; hardening of a self-hosted deployment
+remains the deployer's responsibility (see SECURITY.md). Name and logo usage: see [TRADEMARKS.md](../TRADEMARKS.md).
+
 Apache-2.0. Standard texts are not distributed with this repository.
-Name and mark usage: see [TRADEMARKS.md](../TRADEMARKS.md).
