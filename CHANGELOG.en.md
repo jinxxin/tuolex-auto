@@ -4,6 +4,14 @@
 
 Format follows Keep a Changelog; version numbers follow SemVer.
 
+## [0.1.1] — 2026-11-30
+
+### Security
+
+- Upgraded editor dependencies `@tiptap/*` to 3.35.1, clearing the `@tiptap/core` moderate advisory
+  (mergeAttributes prototype pollution).
+- Disabled StarterKit 3's built-in Link / Underline to preserve v0.1.0 behavior (pasted URLs are not auto-linked).
+
 ## [0.1.0] — 2026-11-27
 
 The first self-hostable version.
