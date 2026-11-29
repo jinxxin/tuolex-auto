@@ -7,7 +7,7 @@ The Community Edition is maintained on a best-effort basis and absorbs upstream 
 
 ## Near term (v0.1.x)
 
-- [ ] Upgrade the editor to Tiptap 3 (clears the current single moderate dependency advisory)
+- [x] Upgrade the editor to Tiptap 3 (clears the current single moderate dependency advisory)
 - [ ] Prebuilt images for linux/arm64 (Apple Silicon / ARM servers)
 - [ ] More English issue templates and documentation (first batch done)
 - [ ] Startup self-check hints (port / JWT_SECRET / database version)

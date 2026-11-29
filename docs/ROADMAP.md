@@ -6,7 +6,7 @@
 
 ## 近期（v0.1.x）
 
-- [ ] 编辑器升级到 Tiptap 3（修掉当前 1 条 moderate 依赖告警）
+- [x] 编辑器升级到 Tiptap 3（修掉当前 1 条 moderate 依赖告警）
 - [ ] 预构建镜像支持 linux/arm64（Apple Silicon / ARM 服务器）
 - [ ] 英文 Issue 模板与文档继续补齐（已完成首批）
 - [ ] 启动自检：端口/JWT_SECRET/数据库版本的小提示

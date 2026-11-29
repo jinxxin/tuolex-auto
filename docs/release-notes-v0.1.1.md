@@ -23,6 +23,9 @@
 
 ## 许可
 
+依赖告警的修复不等同于安全认证；自托管部署的安全加固仍是部署方责任（见 SECURITY.md）。
+名称与标识使用见 [TRADEMARKS.md](../TRADEMARKS.md)。
+
 Apache-2.0。标准文本不随本仓库分发。
 
 ---
@@ -48,3 +51,10 @@ Dependency security patch. Editor dependencies only; no functional changes.
 
 - lint / i18n parity / functional-safety unit tests / frontend build / server typecheck / container build + smoke
 - Manual smoke: pasted URL not auto-linked, save & reload, read-only preview, no duplicate extension warnings
+
+## License
+
+Clearing a dependency advisory is not a security certification; hardening of a self-hosted deployment
+remains the deployer's responsibility (see SECURITY.md). Name and logo usage: see [TRADEMARKS.md](../TRADEMARKS.md).
+
+Apache-2.0. Standard texts are not distributed with this repository.
