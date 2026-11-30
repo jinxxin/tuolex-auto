@@ -138,7 +138,7 @@ export interface SignatureRecord {
 export type AspiceProcessGroupCode = 'ACQ' | 'SPL' | 'SYS' | 'SWE' | 'SUP' | 'MAN' | 'HWE' | 'MCE' | 'MSE' | 'PIM' | 'REU';
 
 export interface AspiceBP {
-  id: string;      // 如 SWE.1.BP1
+  id: string;      // 编号（由使用方自备目录定义，如 BP1 / 自定义编号）
   name: string;    // 英文名
   desc: string;    // 描述
 }
