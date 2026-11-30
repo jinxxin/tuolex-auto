@@ -1938,7 +1938,7 @@
     "add": "Add hazard",
     "fromTpl": "From template",
     "export": "Export HARA sheet",
-    "ref": "ASIL table",
+    "ref": "ASIL rating",
     "hazId": "ID",
     "titleC": "Hazardous event",
     "hazard": "Vehicle-level hazard",

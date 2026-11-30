@@ -5,7 +5,7 @@ import type { FsHazard, FsAsil, FsSeverity, FsExposure, FsControllability } from
 import { asilOf } from './asil';
 import { SEVERITY_OPTIONS, EXPOSURE_OPTIONS, CONTROLLABILITY_OPTIONS } from './data';
 
-// ============ HARA 工作表导出（Excel：数据页 + 判定表说明页 + 参数定义页） ============
+// ============ HARA 工作表导出（Excel：数据页 + 定级说明页 + 参数定义页） ============
 // 审计：EXPORT 动作在页面调用方落库（writeAudit 由 core/audit 提供，页面层封装）
 
 export interface HaraExportCtx {
@@ -37,8 +37,8 @@ export async function exportHaraSheet(ctx: HaraExportCtx): Promise<void> {
   const ws = XLSX.utils.aoa_to_sheet([header, ...body]);
   ws['!cols'] = [{ wch: 10 }, { wch: 34 }, { wch: 22 }, { wch: 30 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 8 }, { wch: 9 }, { wch: 20 }, { wch: 40 }, { wch: 8 }, { wch: 16 }];
 
-  // ---- Sheet 2：ASIL 判定表（36 格 + 注 a）----
-  const mat: (string | number)[][] = [['ASIL 判定表（ISO 26262-3:2018 Table 4）'], []];
+  // ---- Sheet 2：ASIL 定级对照（S×E×C 组合结果 + 短路说明）----
+  const mat: (string | number)[][] = [['ASIL 定级对照（按 ISO 26262-3 方法论实现｜工具辅助，不复制标准表格）'], []];
   mat.push(['S', 'E', 'C1', 'C2', 'C3']);
   for (const s of ['S1', 'S2', 'S3'] as FsSeverity[]) {
     for (const e of ['E1', 'E2', 'E3', 'E4'] as FsExposure[]) {
@@ -66,7 +66,7 @@ export async function exportHaraSheet(ctx: HaraExportCtx): Promise<void> {
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'HARA');
-  XLSX.utils.book_append_sheet(wb, ws2, 'ASIL 判定表');
+  XLSX.utils.book_append_sheet(wb, ws2, 'ASIL 定级对照');
   XLSX.utils.book_append_sheet(wb, ws3, '参数定义');
   XLSX.writeFile(wb, `HARA_${projectName}_${dayjs().format('YYYYMMDD')}.xlsx`);
 
@@ -78,7 +78,7 @@ export async function exportHaraSheet(ctx: HaraExportCtx): Promise<void> {
   });
 }
 
-// 判定表全量单元格（供 MatrixModal 与未来 HARA 报告复用）
+// 定级全量单元格（供 MatrixModal 与 HARA 报告复用）
 export const ASIL_MATRIX_ROWS: { s: FsSeverity; e: FsExposure; c1: FsAsil; c2: FsAsil; c3: FsAsil }[] = (
   ['S1', 'S2', 'S3'] as FsSeverity[]
 ).flatMap((s) => (['E1', 'E2', 'E3', 'E4'] as FsExposure[]).map((e) => ({
