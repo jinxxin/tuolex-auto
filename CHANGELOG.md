@@ -4,6 +4,13 @@
 
 格式参考 Keep a Changelog；版本号遵循 SemVer。
 
+## [0.1.1] — 2026-11-30
+
+### 安全
+
+- 编辑器依赖 `@tiptap/*` 升级到 3.35.1，清除 `@tiptap/core` moderate 告警（mergeAttributes 原型污染）。
+- 关闭 StarterKit 3 默认的 Link / Underline，保持 v0.1.0 行为（粘贴 URL 不自动成链）。
+
 ## [0.1.0] — 2026-11-27
 
 首个可自托管版本。

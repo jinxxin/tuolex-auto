@@ -21,7 +21,8 @@ export default function DocEditor({ value, onChange, placeholder }: Props) {
   const ph = placeholder ?? t('docEditor.editorPh');
   const editor = useEditor({
     extensions: [
-      StarterKit,
+      // v0.1.1：Tiptap 3 的 StarterKit 默认内置 Link/Underline；关闭以保持 v0.1.0 行为（粘贴 URL 不自动成链）
+      StarterKit.configure({ link: false, underline: false }),
       Placeholder.configure({ placeholder: ph }),
     ],
     content: value ? JSON.parse(value) : undefined,
