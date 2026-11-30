@@ -1,6 +1,6 @@
 {
   "name": "tuolex-auto-community",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "tuoleX auto — self-hosted automotive software process and evidence management (A-SPICE / ISO 26262 basis). 开源自托管的汽车软件过程与证据管理工具。",
   "license": "Apache-2.0",

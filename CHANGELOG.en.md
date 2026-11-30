@@ -4,6 +4,21 @@
 
 Format follows Keep a Changelog; version numbers follow SemVer.
 
+## [0.1.2] — 2026-11-30
+
+### Removed
+
+- Per-item transcribed VDA Automotive SPICE PAM-derived BP/WP catalogs from the process library (copyrighted); the process skeleton (ID/name/purpose summary) remains.
+
+### Added
+
+- Customer-supplied PAM catalog import: frontend `src/core/aspice/pam-catalog.local.json` (merged at build time, never committed); server `PAM_CATALOG_PATH` or `data/pam-catalog.json` (loaded on first DB init; first existing file wins).
+
+### Changed
+
+- HARA "ASIL table" replaced by a calculator that derives ASIL from S/E/C; the standard table layout is no longer rendered. Logic is implemented independently per ISO 26262-3 methodology.
+- Legal notice in README; historical-release note in SECURITY.md; `asil.ts` comments rewritten in methodology wording.
+
 ## [0.1.1] — 2026-11-30
 
 ### Security

@@ -4,6 +4,21 @@
 
 格式参考 Keep a Changelog；版本号遵循 SemVer。
 
+## [0.1.2] — 2026-11-30
+
+### 移除
+
+- 过程库中逐条转录的 VDA Automotive SPICE PAM 派生 BP/WP 目录（受版权保护）；过程骨架（编号/名称/目的摘要）保留。
+
+### 新增
+
+- 客户自备 PAM 目录导入：前端 `src/core/aspice/pam-catalog.local.json`（构建期合并，不入库）；服务端 `PAM_CATALOG_PATH` 或 `data/pam-catalog.json`（首建库时载入，取第一个存在的文件）。
+
+### 变更
+
+- HARA「ASIL 判定表」改为按 S/E/C 实时计算的查询器，不再呈现标准原表；判定逻辑按 ISO 26262-3 方法论独立实现。
+- README 增加法律声明；SECURITY.md 增加历史版本说明；`asil.ts` 注释改为方法论口径。
+
 ## [0.1.1] — 2026-11-30
 
 ### 安全
