@@ -70,7 +70,7 @@ JWT_SECRET=$(openssl rand -hex 32) docker compose up -d
 
 ```bash
 docker compose -f docker-compose.ghcr.yml up -d
-# 固定版本：TOULEX_VERSION=0.1.0 docker compose -f docker-compose.ghcr.yml up -d
+# 固定版本：TOULEX_VERSION=0.1.1 docker compose -f docker-compose.ghcr.yml up -d
 ```
 
 镜像在 GHCR 公开，无需登录；但 `db` 仍使用 Docker Hub 的 `postgres:16-alpine`。
@@ -246,7 +246,7 @@ Port in use: `WEB_PORT=9000 JWT_SECRET=... docker compose up -d`. Logs: `docker 
 
 ```bash
 docker compose -f docker-compose.ghcr.yml up -d
-# pin a version: TOULEX_VERSION=0.1.0 docker compose -f docker-compose.ghcr.yml up -d
+# pin a version: TOULEX_VERSION=0.1.1 docker compose -f docker-compose.ghcr.yml up -d
 ```
 
 Images are public on GHCR (no login needed), but `db` still pulls `postgres:16-alpine` from Docker Hub.
