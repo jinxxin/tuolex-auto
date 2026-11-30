@@ -4,3 +4,9 @@ dist/
 *.log
 .DS_Store
 .env
+
+# 客户自备的 PAM 目录（受 VDA 版权，不入库）
+src/core/aspice/pam-catalog.local.json
+
+# 客户自备的 PAM 目录（受 VDA 版权，不入库）
+server/data/pam-catalog.json

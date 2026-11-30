@@ -52,3 +52,15 @@ This is an **engineering approximation** for internal self-checks and audit prep
 
 Adding a process: add an entry in `server/src/data/processes.ts` (no schema change needed).
 Adding a work product template: `server/src/data/wpTemplates.ts`.
+
+## 6. About the BP / WP catalogue (important)
+
+The Base Practice (BP) and Work Product (WP) catalogue of the VDA PAM is VDA QMC copyrighted material and is
+**not shipped or transcribed** in this repository.
+
+- Default install: the process tree carries codes, names and purpose summaries only; BP/WP counts are 0 and the
+  UI shows "PAM catalog not imported".
+- Teams holding a licensed VDA PAM copy can supply their own JSON (git-ignored):
+  - frontend: `src/core/aspice/pam-catalog.local.json`
+  - server first seed: `server/data/pam-catalog.json` or env `PAM_CATALOG_PATH`
+- Shape: `{ "processes": { "SWE.1": { "bps": [{ "id": "...", "name": "...", "desc": "..." }], "wps": [...] } } }`

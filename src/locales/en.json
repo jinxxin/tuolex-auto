@@ -404,7 +404,7 @@
     "notesLabel": "Assessment Notes",
     "notesPh": "Gap notes / follow-up improvement plan (optional)",
     "stepBpRef": "④ Process Reference (BP Base Practices)",
-    "noBp": "No BP data for this process",
+    "noBp": "No PAM catalog imported (BP/WP content is VDA copyrighted; bring your own licensed copy)",
     "missingPa": "{{n}} PA(s) still unscored: {{list}}",
     "auditNew": "Added assessment: {{code}} target CL{{target}}, achieved CL{{achieved}}",
     "auditDone": "Capability assessment completed: {{code}} → CL{{achieved}}",
@@ -793,6 +793,7 @@
     },
     "auditStatus": "Updated process execution status: {{code}} → {{label}}",
     "notEnabled": "Not Enabled",
+    "pamNotImported": "PAM catalog not imported",
     "cardTip": "{{en}} ({{zh}}) · {{bps}} BP / {{wps}} WP · click for details",
     "entriesCount": "{{n}} items",
     "enabledLabel": "Enabled processes:",
@@ -2595,5 +2596,14 @@
     "colRationale": "Rationale",
     "sheetMatrix": "Traceability matrix",
     "sheetCyber": "Conformity sections"
+  },
+  "fsRef": {
+    "rule": "Rules",
+    "ruleText": "Any S0/E0/C0 level short-circuits to QM; otherwise S1-S3 x E1-E4 x C1-C3 determines the level; S3+E1+C3 defaults to ASIL A and may be argued down with trace.",
+    "severity": "Severity",
+    "exposure": "Exposure",
+    "controllability": "Controllability",
+    "result": "Result",
+    "disclaimer": "Rules are independently compiled from public sources, not a reproduction of the standard; consult a licensed copy for the normative reference."
   }
 }

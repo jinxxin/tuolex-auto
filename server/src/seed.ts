@@ -1,5 +1,34 @@
+import { existsSync, readFileSync } from 'fs';
+import { join } from 'path';
 import { pool } from './db';
 import { ALL_PROCESSES } from './data/processes';
+
+// ============ 可选：客户自备 PAM 目录 ============
+// VDA PAM 的 BP/WP 目录受版权保护，仓库不附带。持有授权副本的客户把 JSON 放到
+// server/data/pam-catalog.json（.gitignore 已排除），或设置环境变量 PAM_CATALOG_PATH。
+// 格式：{ "processes": { "SWE.1": { "bps": [...], "wps": [...] } } }
+type PamEntry = { bps?: unknown[]; wps?: unknown[] };
+function loadPamCatalog(): Record<string, PamEntry> {
+  const candidates = [
+    process.env.PAM_CATALOG_PATH,
+    join(process.cwd(), 'data', 'pam-catalog.json'),
+    join(__dirname, '..', '..', 'data', 'pam-catalog.json'),
+  ].filter(Boolean) as string[];
+  for (const f of candidates) {
+    try {
+      if (!existsSync(f)) continue;
+      const raw = JSON.parse(readFileSync(f, 'utf8'));
+      const procs = raw.processes || raw;
+      if (procs && typeof procs === 'object') {
+        console.log(`[seed] 已载入自备 PAM 目录：${f}（${Object.keys(procs).length} 个过程）`);
+        return procs as Record<string, PamEntry>;
+      }
+    } catch (e) {
+      console.warn('[seed] PAM 目录解析失败，按未导入处理：', f, e);
+    }
+  }
+  return {};
+}
 import { WP_TEMPLATES } from './data/wpTemplates';
 import { ensureBrakeDemoProject } from './seedBrakeDemo';
 
@@ -19,12 +48,13 @@ async function doSeed(): Promise<void> {
   // ---- A-SPICE 过程库（幂等）----
   const procCnt = (await pool.query('SELECT COUNT(*)::int AS n FROM aspice_processes')).rows[0].n;
   if (procCnt === 0) {
+    const pam = loadPamCatalog();
     for (const p of ALL_PROCESSES) {
       await pool.query(
         `INSERT INTO aspice_processes (code, name, "nameZh", "groupCode", "stdVersion", purpose, bps, wps, active, "only40")
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
         [p.code, p.name, p.nameZh, p.groupCode, p.stdVersion, p.purpose,
-         JSON.stringify(p.bps), JSON.stringify(p.wps), p.active ?? true, p.only40 ?? null],
+         JSON.stringify(pam[p.code]?.bps ?? p.bps), JSON.stringify(pam[p.code]?.wps ?? p.wps), p.active ?? true, p.only40 ?? null],
       );
     }
   }

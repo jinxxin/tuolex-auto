@@ -404,7 +404,7 @@
     "notesLabel": "评估备注",
     "notesPh": "差距说明 / 后续改进计划（可选）",
     "stepBpRef": "④ 过程参考（BP 基础实践）",
-    "noBp": "该过程无 BP 数据",
+    "noBp": "未导入 PAM 目录（BP/WP 属 VDA 版权内容，需自备授权副本）",
     "missingPa": "还有 {{n}} 个 PA 未评分：{{list}}",
     "auditNew": "新增评估：{{code}} 目标 CL{{target}} 达成 CL{{achieved}}",
     "auditDone": "能力评估完成：{{code}} → CL{{achieved}}",
@@ -793,6 +793,7 @@
     },
     "auditStatus": "更新过程执行状态：{{code}} → {{label}}",
     "notEnabled": "未启用",
+    "pamNotImported": "未导入 PAM 目录",
     "cardTip": "{{zh}}（{{en}}）· {{bps}} BP / {{wps}} WP · 点击查看详情",
     "entriesCount": "{{n}} 条目",
     "enabledLabel": "启用过程：",
@@ -2595,5 +2596,14 @@
     "colRationale": "说明",
     "sheetMatrix": "追溯矩阵",
     "sheetCyber": "符合性分区"
+  },
+  "fsRef": {
+    "rule": "判定规则",
+    "ruleText": "S0、E0、C0 任一为 0 级时结果直接为 QM；S1–S3 × E1–E4 × C1–C3 组合定级；S3+E1+C3 默认 ASIL A，论证后可降级（须留痕）。",
+    "severity": "严重度",
+    "exposure": "暴露度",
+    "controllability": "可控性",
+    "result": "判定结果",
+    "disclaimer": "判定规则依据公开资料独立整理，非标准原文复刻；规范性依据请以持权标准副本为准。"
   }
 }

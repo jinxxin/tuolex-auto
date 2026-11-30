@@ -149,6 +149,19 @@ docs/           建模说明与功能安全使用指南
 Apache-2.0（见 `LICENSE`）。标准文本不随本仓库分发；文中出现的标准名称归各自发布机构所有。
 名称与标识的使用见 [TRADEMARKS.md](TRADEMARKS.md) ｜ [English](TRADEMARKS.en.md)。
 
+## 法律声明 · 标准与商标
+
+- **Automotive SPICE®** 是德国汽车工业协会质量管理中心（VDA QMC）的注册商标；ISO 26262、ISO 21448（SOTIF）、
+  ISO/SAE 21434、ISO/IEC 33020 由 ISO 及/或 SAE International 发布。
+- 本项目为**独立作品**，与 VDA QMC、VDA、ISO、SAE 及任何评估/认证机构**无隶属、授权、赞助或背书关系**。
+- 本仓库**不包含、不转录**《Automotive SPICE 过程评估模型（PAM）》的 BP/WP 目录，也不包含 ISO 26262 的
+  任何原文、表格或图形。内置过程树仅含编号、名称与目的摘要（行业通用术语，指示性使用）。
+- **BP/WP 目录需自备**：持有 VDA PAM 授权副本的用户可将其整理为 JSON 放入
+  `src/core/aspice/pam-catalog.local.json`（前端）与 `server/data/pam-catalog.json`（服务端首次建库），
+  文件已在 `.gitignore`，不会进入仓库。
+- 平台输出（ASIL 定级、安全目标分配、硬件度量结果、能力评估评分）是**工程判断与证据管理记录**，
+  不构成认证、符合性评定或法律意见，也不能替代具备资质的评估机构判定。
+
 ## 贡献与安全
 
 - 贡献流程与代码约定：[CONTRIBUTING.md](CONTRIBUTING.md) ｜ [English](CONTRIBUTING.en.md)
@@ -315,6 +328,22 @@ docs/           Modeling notes and functional safety guide
 Apache-2.0 (see `LICENSE`). Standards texts are not distributed with this repository; standard names
 mentioned here belong to their respective publishers. See [TRADEMARKS.en.md](TRADEMARKS.en.md) for name and
 mark usage ｜ [简体中文](TRADEMARKS.md).
+
+### Legal notice — standards and trademarks
+
+- **Automotive SPICE®** is a registered trademark of the VDA Quality Management Center (VDA QMC).
+  ISO 26262, ISO 21448 (SOTIF), ISO/SAE 21434 and ISO/IEC 33020 are published by ISO and/or SAE International.
+- This project is an **independent work**. It is not affiliated with, authorized, sponsored, or endorsed by
+  VDA QMC, VDA, ISO, SAE, or any assessment/certification body.
+- This repository **does not contain or transcribe** the BP/WP catalogue of the Automotive SPICE Process
+  Assessment Model (PAM), nor any text, table or figure from ISO 26262. The built-in process tree carries
+  only codes, names and short purpose summaries (nominative use of industry terminology).
+- **BP/WP catalogues are user-supplied**: holders of a licensed VDA PAM copy may place a JSON catalogue at
+  `src/core/aspice/pam-catalog.local.json` (frontend) and `server/data/pam-catalog.json` (server, first seed).
+  Both paths are git-ignored.
+- Platform outputs (ASIL ratings, safety-goal allocation, hardware metric results, capability scores) are
+  **engineering judgements and evidence records**. They are not a certification, conformity assessment or
+  legal opinion, and do not replace evaluation by an accredited assessor.
 
 ### Contributing and security
 

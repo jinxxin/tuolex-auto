@@ -3,7 +3,7 @@
 [简体中文](fs-guide.md) ｜ **English**
 
 - **Applies to**: the functional safety domain in the Community Edition (tuoleX auto, ISO 26262:2018, second edition)
-- **Built-in standard capabilities**: ASIL determination table (ISO 26262-3 Table 4, 36 cells + short-circuit rules), ASIL decomposition rules (26262-9), and hardware architectural metric targets (26262-5) — built in and directly viewable (HARA page "ASIL determination table", decomposition wizard, FMEDA target comparison) for review and self-checks
+- **Built-in engineering capabilities**: ASIL lookup (pick S/E/C, get QM/A-D live, including zero-level short-circuits and the argued-downgrade path), ASIL decomposition validity checks, and hardware architectural metric target comparison — rules are independently compiled from public sources and **no standard table is reproduced**; consult a licensed copy for the normative reference
 - **Positioning**: a **work product and evidence chain management tool** for functional safety engineering — the platform manages work products and traceability; it does not replace a conformity judgment by a certification body
 
 ---
@@ -61,7 +61,7 @@ safety plan (lifecycle tailoring), audit package export
 **What it does**: enter hazard events, classify them by the three S/E/C parameters (the engine computes ASIL in real time), confirm the classification (assessment baseline), and export the worksheet.
 
 **Operations**:
-1. **Add a hazard**: fill in the hazard event title, vehicle-level hazard, and operational situation; select S/E and C (the dropdowns include definitions for each level) — the ASIL badge updates in real time (determination table = ISO 26262-3 Table 4).
+1. **Add a hazard**: fill in the hazard event title, vehicle-level hazard, and operational situation; select S/E and C (the dropdowns include definitions for each level) — the ASIL badge updates in real time (rules independently compiled from public sources).
 2. **Import from templates**: tick and import ADAS/BMS/generic templates in bulk (S/E/C values are **suggested references** and need engineering confirmation).
 3. **Every row is a work item**: click the ID/row → detail drawer on the right (all fields + definitions of the three parameters + audit timeline).
 4. **Confirm the classification**: the rationale is mandatory (HARA report evidence); once confirmed, the hazard becomes a candidate for SG generation.

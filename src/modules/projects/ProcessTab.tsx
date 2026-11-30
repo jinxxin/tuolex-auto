@@ -245,8 +245,12 @@ export default function ProcessTab({ project }: { project: Project }) {
                         </Tag>
                       </div>
                       <div style={{ marginTop: 6, display: 'flex', gap: 12, fontSize: 12, color: '#8c8c8c' }}>
-                        <span><AimOutlined /> {p.bps.length} BP</span>
-                        <span><FileTextOutlined /> {p.wps.length} WP</span>
+                        {p.bps.length + p.wps.length === 0
+                          ? <span title={t('assess.noBp')}><AimOutlined /> {t('processTab.pamNotImported')}</span>
+                          : <>
+                              <span><AimOutlined /> {p.bps.length} BP</span>
+                              <span><FileTextOutlined /> {p.wps.length} WP</span>
+                            </>}
                         {entryCountOf[p.code] > 0 && <span style={{ color: '#1b6ca8' }}>📌 {t('processTab.entriesCount', { n: entryCountOf[p.code] })}</span>}
                       </div>
                     </div>
@@ -276,6 +280,7 @@ export default function ProcessTab({ project }: { project: Project }) {
 
             <div>
               <Title level={5} style={{ margin: 0, marginBottom: 8 }}><AimOutlined style={{ color: '#1b6ca8' }} /> {t('processTab.bpTitle')}</Title>
+              {detail.bps.length === 0 && <Text type="secondary" style={{ fontSize: 12 }}>{t('assess.noBp')}</Text>}
               <Space direction="vertical" size={6} style={{ width: '100%' }}>
                 {detail.bps.map((bp) => (
                   <div key={bp.id} style={{ border: '1px solid #e3eaf2', borderRadius: 6, padding: '8px 12px', fontSize: 13 }}>
@@ -289,6 +294,7 @@ export default function ProcessTab({ project }: { project: Project }) {
 
             <div>
               <Title level={5} style={{ margin: 0, marginBottom: 8 }}><FileTextOutlined style={{ color: '#0ca678' }} /> {t('processTab.wpTitle')}</Title>
+              {detail.wps.length === 0 && <Text type="secondary" style={{ fontSize: 12 }}>{t('assess.noBp')}</Text>}
               <Space direction="vertical" size={6} style={{ width: '100%' }}>
                 {detail.wps.map((wp) => (
                   <div key={wp.id} style={{ border: '1px solid #e3eaf2', borderRadius: 6, padding: '8px 12px', fontSize: 13 }}>
