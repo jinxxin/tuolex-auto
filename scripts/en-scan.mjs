@@ -1,6 +1,6 @@
 // EN 模式中文残留巡检（tuoleX auto）
 // 用法：node scripts/en-scan.mjs [origin]   （默认 http://127.0.0.1:8082）
-// 前置：tuolex-auto-web 已启动；登录用 admin/123456（可通过环境变量 EASY_SCAN_USER/PASS 覆盖）
+// 前置：tuolex-auto-web 已启动；登录口令由 EASY_SCAN_PASS / ADMIN_PASSWORD 环境变量提供（无默认值）
 // 输出：每路由 UI 残留（应修）与数据/内容类中文（按边界允许）分类
 // 注：启发式分类，数据类中可能混入少量 UI 词，结果需人工复核；语言切换按钮「中」与用户名等按数据列出属正常
 // 依赖：本机 Chrome（headless CDP）
@@ -8,7 +8,8 @@ import { spawn } from 'child_process';
 
 const origin = process.argv[2] || 'http://127.0.0.1:8082';
 const USER = process.env.EASY_SCAN_USER || 'admin';
-const PASS = process.env.EASY_SCAN_PASS || '123456';
+const PASS = process.env.EASY_SCAN_PASS || process.env.ADMIN_PASSWORD;
+if (!PASS) { console.error('需要 EASY_SCAN_PASS 或 ADMIN_PASSWORD 环境变量（仓库不再内置默认口令）'); process.exit(2); }
 const ROUTES = ['fs/overview','fs/hara','fs/safety-chain','fs/analysis','fs/safety-case','fs/confirm','fs/plan','dashboard', 'projects', 'projects/1?tab=ventry', 'projects/1?tab=process', 'projects/1?tab=assess',
   'projects/1?tab=audit2', 'projects/1?tab=review', 'projects/1?tab=trace', 'projects/1?tab=config',
   'projects/1?tab=metric', 'projects/1?tab=feishu', 'quality', 'fmea', 'ebom', 'docs', 'signatures',

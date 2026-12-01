@@ -56,6 +56,16 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Dist secret gate (web)
+        run: node scripts/check-dist-secrets.mjs --allowlist .secret-gate-allowlist dist
+
+      - name: Build server
+        run: npm run build
+        working-directory: server
+
+      - name: Dist secret gate (server)
+        run: node scripts/check-dist-secrets.mjs --allowlist .secret-gate-allowlist server/dist
+
       - name: Server type-check
         run: npm run typecheck
         working-directory: server

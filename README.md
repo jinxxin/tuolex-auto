@@ -87,7 +87,7 @@ docker compose -f docker-compose.ghcr.yml up -d
 
 - 升级：先备份 → `git pull` → `docker compose up -d --build`
 - 卸载（含数据）：`docker compose down -v`
-- 演示数据：默认灌入；`SEED_DEMO=false docker compose up -d` 可关闭（`0/off/no` 也接受）
+- 演示数据：**默认不灌入**；需要时 `SEED_DEMO=true docker compose up -d`（`0/off/no` 均视为关闭）
 - 国内 npm 慢：`NPM_REGISTRY=https://registry.npmmirror.com docker compose build web`
 
 首次启动后系统会让你创建**本机管理员**（没有出厂默认密码）。账号只存在于你自己的数据库里。
@@ -107,7 +107,7 @@ docker compose exec db pg_dump -U tuolex tuolex_auto > backup.sql
 | `WEB_PORT` | 8087 | 对外端口 |
 | `POSTGRES_PASSWORD` | tuolex | 数据库密码（生产请改） |
 | `JWT_SECRET` | 随机（每次启动变化） | 会话签名密钥（生产必须固定，否则重启后登录态失效） |
-| `SEED_DEMO` | true | 是否灌入一个演示项目（`false`/`0`/`off` 关闭） |
+| `SEED_DEMO` | false | 是否灌入一个演示项目（`true` 开启；`0`/`off`/`no` 均关闭） |
 
 完整清单见 [`.env.example`](.env.example)。
 
@@ -263,7 +263,7 @@ Images are public on GHCR (no login needed), but `db` still pulls `postgres:16-a
 
 - Upgrade: back up first → `git pull` → `docker compose up -d --build`
 - Uninstall (including data): `docker compose down -v`
-- Demo data is seeded by default; disable with `SEED_DEMO=false docker compose up -d` (`0/off/no` also accepted)
+- Demo data is **not** seeded by default; enable with `SEED_DEMO=true docker compose up -d` (`0/off/no` all count as off)
 - Slow npm in China: `NPM_REGISTRY=https://registry.npmmirror.com docker compose build web`
 
 On first launch the system asks you to create a **local administrator** (there is no factory default
@@ -284,7 +284,7 @@ docker compose exec db pg_dump -U tuolex tuolex_auto > backup.sql
 | `WEB_PORT` | 8087 | Public HTTP port |
 | `POSTGRES_PASSWORD` | tuolex | Database password (change it in production) |
 | `JWT_SECRET` | random (changes on every start) | Session signing key (must be fixed in production, otherwise logins are lost on restart) |
-| `SEED_DEMO` | true | Whether to seed a demo project (`false`/`0`/`off` to disable) |
+| `SEED_DEMO` | false | Whether to seed a demo project (`true` to enable; `0`/`off`/`no` disable) |
 
 See [`.env.example`](.env.example) for the full list.
 

@@ -28,7 +28,7 @@ services:
       PGDATABASE: tuolex_auto
       JWT_SECRET: ${JWT_SECRET:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8087}
-      SEED_DEMO: ${SEED_DEMO:-true}
+      SEED_DEMO: ${SEED_DEMO:-false}
       # 自备 PAM 目录（可选）：容器内路径，默认读 /app/server/data/pam-catalog.json
       PAM_CATALOG_PATH: ${PAM_CATALOG_PATH:-}
     # 可选：宿主机有授权副本时启用只读挂载（文件不存在时请勿启用）

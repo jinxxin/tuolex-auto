@@ -91,7 +91,6 @@
     "submit": "Sign In",
     "fail": "Login failed",
     "exception": "Login error: ",
-    "demoNote": "Demo accounts (initial password 123456): zhang (System Engineer) / li (Software Engineer) / wang (Quality / Reviewer)",
     "demoTip": "Note: accounts are centrally managed at the {{brand}} portal; accounts without access to this platform cannot sign in",
     "setupTitle": "Create the admin account",
     "setupDesc": "First run: create a local administrator. The account lives only in your own database.",
