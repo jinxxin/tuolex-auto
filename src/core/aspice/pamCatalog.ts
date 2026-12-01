@@ -1,8 +1,12 @@
-// ============ 可选 PAM 目录加载器 ============
+// ============ 可选 PAM 目录加载器（预留，当前未接入界面）============
 // 背景：VDA Automotive SPICE PAM 的 BP（基础实践）/WP（工作产品）目录受版权保护，
-// 本开源仓库不分发、不转录该目录。持有 VDA PAM 授权的用户可自备目录 JSON，
-// 放到 src/core/aspice/pam-catalog.local.json（已在 .gitignore，不会进入仓库），
-// 构建时自动合并到过程骨架；未提供则为空，界面显示"未导入 PAM 目录"。
+// 本开源仓库不分发、不转录该目录。
+//
+// 【状态】本模块会把 src/core/aspice/pam-catalog.local.json 合并进 ASPICE_PROCESSES_* 常量，
+// 但过程页的数据源是服务端库表 aspice_processes（见 ProcessTab），合并结果当前没有任何界面消费，
+// 属于预留接线。**文档中不要承诺"前端自备目录"**：对外口径统一为服务端导入
+// （PAM_CATALOG_PATH 或首次建库时的 server/data/pam-catalog.json）。
+// 若要正式启用，需把合并结果接到界面数据源，并同步 README / docs/aspice-model*。
 //
 // 文件格式：
 // {

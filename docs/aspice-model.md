@@ -58,9 +58,9 @@
 VDA PAM 的**基础实践（BP）与工作产品（WP）目录属 VDA QMC 的受版权文档**，本仓库不附带、不转录。
 
 - 默认安装：过程树只有编号、名称、目的摘要，BP/WP 计数为 0，界面提示"未导入 PAM 目录"；
-- 持有 VDA PAM 授权副本的团队可自备目录 JSON（`.gitignore` 已排除，不会提交）：
-  - 前端对照：`src/core/aspice/pam-catalog.local.json`
-  - 服务端首次建库：`server/data/pam-catalog.json` 或环境变量 `PAM_CATALOG_PATH`
+- 持有 VDA PAM 授权副本的团队可自备目录 JSON（`.gitignore` 已排除，不会提交），**仅服务端导入**：
+  `PAM_CATALOG_PATH`，或首次建库时读取的 `server/data/pam-catalog.json`。
+  过程页展示的 BP/WP 一律来自服务端下发的目录，不提供前端自备目录。
 - 格式：`{ "processes": { "SWE.1": { "bps": [{ "id": "...", "name": "...", "desc": "..." }], "wps": [...] } } }`
 
 > 这样做的原因很实际：把标准目录随代码分发，等于把受版权内容再分发一次；由使用者自备授权副本，
