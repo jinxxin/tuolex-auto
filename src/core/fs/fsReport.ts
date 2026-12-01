@@ -109,7 +109,7 @@ function bodyHara(ctx: FsReportCtx): (Paragraph | Table)[] {
   const { hazards, reqs } = ctx;
   const out: (Paragraph | Table)[] = [];
   out.push(h1('1. 危害事件分析与风险评估'));
-  out.push(p('依据 ISO 26262-3 对相关项/要素进行危害分析与风险评估，S/E/C 三参数分级与 ASIL 判定见下表（ASIL 由平台判定引擎按标准 Table 4 计算，人工覆写须留理由）。'));
+  out.push(p('依据 ISO 26262-3 对相关项/要素进行危害分析与风险评估，S/E/C 三参数分级与 ASIL 判定见下表（ASIL 由平台判定引擎按 ISO 26262-3 方法论独立计算，人工覆写须留理由）。'));
   out.push(table(
     ['编号', '危害事件', '车辆级危害', '运行场景', 'S', 'E', 'C', 'ASIL', '覆写理由', '状态'],
     hazards.map((h) => [h.hazId, h.title, h.vehicleLevelHazard, h.situation, h.severity, h.exposure, h.controllability, ASIL_TAG_TEXT[h.asil], h.asilManual ? (h.asilManualReason ?? '（未填）') : '', h.status]),

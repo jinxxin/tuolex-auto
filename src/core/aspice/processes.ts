@@ -4,8 +4,9 @@ import { withPamCatalog } from './pamCatalog';
 // ============ A-SPICE 过程参考模型（PRM）种子数据 ============
 // 说明：本文件仅包含过程骨架（编号、名称、分组、过程目的摘要），不含任何标准原文。
 // BP（基础实践）/WP（工作产品）目录属于 VDA QMC 的受版权文档，本仓库不提供、不转录：
-//   客户在持有 VDA PAM 授权后，将自有目录放入 src/core/aspice/pam-catalog.local.json（已在 .gitignore），
-//   构建时由 pamCatalog.ts 合并；未提供时 BP/WP 计数为 0，界面提示"未导入 PAM 目录"。
+//   客户在持有 VDA PAM 授权后，把自有目录交给服务端导入（PAM_CATALOG_PATH 或首次建库时的
+//   server/data/pam-catalog.json）；未提供时 BP/WP 计数为 0，界面提示"未导入 PAM 目录"。
+//   注：pamCatalog.ts 的构建期合并属预留接线（过程页数据源为服务端库表），对外不作为能力承诺。
 // 商标：Automotive SPICE® 是德国汽车工业协会质量管理中心（VDA QMC）的注册商标，本项目与其无隶属或背书关系。
 // 结构：3.1 全部 32 过程；4.0 新增/语义变更的过程以 stdVersion='4.0' 单独存储，可切换。
 

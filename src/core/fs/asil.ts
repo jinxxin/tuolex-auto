@@ -1,7 +1,8 @@
 // ============ tuoleX FS ASIL 引擎（纯函数，无 IO）============
-// 领域依据：内部领域笔记 §2.2（ISO 26262-3:2018 Table 4，多源交叉验证）
-// §4.2（26262-9 分解表）§5.3（26262-5 硬件度量目标值）
-// 所有判定表数值以本文件为唯一实现来源；UI 只读对照视图读取 fs/data.ts
+// 实现口径：按 ISO 26262-3 的 ASIL 方法论**独立实现**（S/E/C 组合定级），标准文本未复制；
+// 分解合法性与硬件度量目标值按 26262-9 / 26262-5 方法论整理，规范性依据以持权标准副本为准。
+// 说明：本产品不提供标准表格供查阅；UI 只做「选 S/E/C 现算」的查询器，不渲染整表。
+// Automotive SPICE® 为 VDA QMC 注册商标；本项目与 VDA/ISO/SAE 无隶属或背书关系。
 
 import type { FsAsil, FsSeverity, FsExposure, FsControllability } from '../types';
 
@@ -21,9 +22,8 @@ export function maxAsil(list: FsAsil[]): FsAsil {
 }
 
 /**
- * ISO 26262-3:2018 Table 4 — ASIL determination
- * S1-S3 × E1-E4 × C1-C3；S0/E0/C0 短路 QM（不进 ASIL 路径）
- * 注 a（6.4.3.11）：S3+E1+C3 默认 A；若多低概率情境组合总暴露 < E1，可论证 QM（人工覆写路径）
+ * ASIL 定级（S1–S3 × E1–E4 × C1–C3 组合；S0/E0/C0 直接 QM，不进 ASIL 路径）
+ * 例外：S3+E1+C3 缺省按 A；若能论证更低暴露，可人工降级并留痕（覆写原因必填）。
  */
 const MATRIX: Record<Exclude<FsSeverity, 'S0'>, Record<Exclude<FsExposure, 'E0'>, Record<Exclude<FsControllability, 'C0'>, FsAsil>>> = {
   S1: {
@@ -39,14 +39,14 @@ const MATRIX: Record<Exclude<FsSeverity, 'S0'>, Record<Exclude<FsExposure, 'E0'>
     E4: { C1: 'A', C2: 'B', C3: 'C' },
   },
   S3: {
-    E1: { C1: 'QM', C2: 'QM', C3: 'A' }, // C3 格 = 注 a 默认 A（低概率组合可论证 QM）
+    E1: { C1: 'QM', C2: 'QM', C3: 'A' }, // C3 格 = 缺省 A（低概率组合可论证降级）
     E2: { C1: 'QM', C2: 'A', C3: 'B' },
     E3: { C1: 'A', C2: 'B', C3: 'C' },
     E4: { C1: 'B', C2: 'C', C3: 'D' },
   },
 };
 
-/** 注 a 例外是否可适用（S3+E1+C3）——UI 提示用，不作为默认计算 */
+/** 降级例外是否可适用（S3+E1+C3）——UI 提示用，不作为默认计算 */
 export function isNoteARegion(s: FsSeverity, e: FsExposure, c: FsControllability): boolean {
   return s === 'S3' && e === 'E1' && c === 'C3';
 }

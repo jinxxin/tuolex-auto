@@ -66,8 +66,8 @@ safety plan (lifecycle tailoring), audit package export
 3. **Every row is a work item**: click the ID/row → detail drawer on the right (all fields + definitions of the three parameters + audit timeline).
 4. **Confirm the classification**: the rationale is mandatory (HARA report evidence); once confirmed, the hazard becomes a candidate for SG generation.
 5. **Manual override**: for special arguments (e.g. a QM argument for a low-probability combination under clause 6.4.3.11) → enable the override switch → select the ASIL manually + **the override reason is mandatory** (recorded in the audit trail).
-6. **ASIL determination table**: top-right "ASIL determination table" for read-only comparison (36 cells + note a), making reviews transparent.
-7. **Export the HARA sheet**: Excel with 3 sheets (data / determination table / parameter definitions); an EXPORT audit entry is written automatically.
+6. **ASIL rating lookup**: top-right "ASIL rating" to view the S/E/C result and the short-circuit rules, making reviews transparent.
+7. **Export the HARA sheet**: Excel with 3 sheets (data / rating rules / parameter definitions); an EXPORT audit entry is written automatically.
 
 **Domain notes**: HARA **does not consider safety mechanisms internal to the item** (those are subsequent measures); classification should be **conservative** (when in doubt, take the higher level); S/E/C are engineering judgments — the platform provides calculation support and a traceable record.
 
@@ -177,7 +177,7 @@ Language switch zh/en at top right; all FS pages and messages are bilingual (an 
 |---|---|
 | Can the platform "certify" ISO 26262? | No. The platform manages the evidence chain; assessment bodies (SGS/TÜV/CATARC etc.) make the judgment. |
 | Can safety mechanisms be counted in HARA to lower the ASIL? | No. HARA assesses the fault behavior itself; safety mechanisms are measures of the subsequent safety concept. |
-| What if I am unsure about the classification? | Be conservative and take the higher level (standard principle); for edge cases (e.g. S3+E1+C3) use a manual override with a recorded rationale per note a. |
+| What if I am unsure about the classification? | Be conservative and take the higher level (standard principle); for edge cases (e.g. S3+E1+C3) use a manual override with a recorded rationale. |
 | Does QM mean "nothing to do"? | No. QM = no further 26262 activities, but quality management system requirements still apply. |
 | Is decomposition just a way to lower the level? | No. Decomposition requires redundancy + independence (argued by DFA); metrics and confirmation measures still follow the original level before decomposition. |
 | Are FMEDA metrics exact values? | The model is simplified (linear approximation); complex architectures (multiple fault paths / repair rates) need re-checking with a full probabilistic model (marked in the UI). |

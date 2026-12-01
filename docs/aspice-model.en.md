@@ -60,7 +60,7 @@ The Base Practice (BP) and Work Product (WP) catalogue of the VDA PAM is VDA QMC
 
 - Default install: the process tree carries codes, names and purpose summaries only; BP/WP counts are 0 and the
   UI shows "PAM catalog not imported".
-- Teams holding a licensed VDA PAM copy can supply their own JSON (git-ignored):
-  - frontend: `src/core/aspice/pam-catalog.local.json`
-  - server first seed: `server/data/pam-catalog.json` or env `PAM_CATALOG_PATH`
+- Teams holding a licensed VDA PAM copy can supply their own JSON (git-ignored), **server-side import only**:
+  `PAM_CATALOG_PATH`, or `server/data/pam-catalog.json` read on the first seed.
+  The process page always shows the catalogue seeded by the server; there is no frontend-side catalogue.
 - Shape: `{ "processes": { "SWE.1": { "bps": [{ "id": "...", "name": "...", "desc": "..." }], "wps": [...] } } }`

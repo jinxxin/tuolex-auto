@@ -138,7 +138,7 @@ export interface SignatureRecord {
 export type AspiceProcessGroupCode = 'ACQ' | 'SPL' | 'SYS' | 'SWE' | 'SUP' | 'MAN' | 'HWE' | 'MCE' | 'MSE' | 'PIM' | 'REU';
 
 export interface AspiceBP {
-  id: string;      // 如 SWE.1.BP1
+  id: string;      // 编号（由使用方自备目录定义，如 BP1 / 自定义编号）
   name: string;    // 英文名
   desc: string;    // 描述
 }
@@ -527,7 +527,7 @@ export interface DocRecord {
 }
 
 // ============ tuoleX FS 功能安全域（ISO 26262:2018）============
-// 领域依据：内部领域笔记（ASIL 判定表 §2.2 / 分解表 §4.2 / 硬件度量 §5 / GSN §6.4）
+// 领域依据：内部领域笔记（ASIL 定级规则 §2.2 / 分解表 §4.2 / 硬件度量 §5 / GSN §6.4）
 // 命名：ISO 术语优先英文缩写（ASIL/HARA/SG/FSC/TSC…），中文展示为辅
 
 export type FsAsil = 'QM' | 'A' | 'B' | 'C' | 'D';

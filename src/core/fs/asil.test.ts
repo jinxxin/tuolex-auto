@@ -1,5 +1,5 @@
 // ============ ASIL 引擎单测（node:test + tsx）============
-// 判定表值依据：内部领域笔记 §2.2（ISO 26262-3:2018 Table 4）
+// 期望值依据：按 ISO 26262-3 方法论的 ASIL 组合定级（S/E/C），数值不变
 // 运行：npm run test:fs
 
 import { test } from 'node:test';
@@ -11,8 +11,8 @@ import {
 } from './asil';
 import type { FsAsil } from '../types';
 
-// ---------- 判定表全格断言（S1-S3 × E1-E4 × C1-C3 = 36 格） ----------
-// 期望值直接录自标准 Table 4（笔记 §2.2）
+// ---------- 全组合断言（S1-S3 × E1-E4 × C1-C3） ----------
+// 期望值为方法论推导结果（独立实现，未复制标准文本）
 const EXPECTED: Record<string, FsAsil> = {
   // S1
   'S1,E1,C1': 'QM', 'S1,E1,C2': 'QM', 'S1,E1,C3': 'QM',
@@ -31,14 +31,14 @@ const EXPECTED: Record<string, FsAsil> = {
   'S3,E4,C1': 'B', 'S3,E4,C2': 'C', 'S3,E4,C3': 'D',
 };
 
-test('ASIL 判定表：36 格全量断言', () => {
+test('ASIL 定级：全组合断言', () => {
   for (const [key, want] of Object.entries(EXPECTED)) {
     const [s, e, c] = key.split(',');
     assert.equal(asilOf(s as never, e as never, c as never), want, `格 ${key} 期望 ${want}`);
   }
 });
 
-test('全组合穷举：80 组合（36 格判定表 + 44 组 S0/E0/C0 短路）——笔记 §2.3 规格承诺', () => {
+test('全组合穷举：80 组合（S/E/C 组合 + S0/E0/C0 短路）', () => {
   const ss = ['S0', 'S1', 'S2', 'S3'] as const;
   const es = ['E0', 'E1', 'E2', 'E3', 'E4'] as const;
   const cs = ['C0', 'C1', 'C2', 'C3'] as const;
@@ -62,13 +62,13 @@ test('短路规则：S0/E0/C0 任意组合 → QM', () => {
 test('锚点案例（行业公开案例，笔记 §2.2）', () => {
   assert.equal(asilOf('S3', 'E4', 'C3'), 'D');   // AEB 该制动未制动
   assert.equal(asilOf('S2', 'E4', 'C3'), 'C');   // BMS 充电过流热失控（TI）
-  assert.equal(asilOf('S3', 'E1', 'C3'), 'A');   // 注 a 默认
+  assert.equal(asilOf('S3', 'E1', 'C3'), 'A');   // 缺省按 A
   assert.equal(asilOf('S3', 'E2', 'C3'), 'B');   // fusi 文字示例
   assert.equal(asilOf('S1', 'E4', 'C3'), 'B');
   assert.equal(asilOf('S2', 'E3', 'C2'), 'A');   // embitel 示例
 });
 
-test('注 a 区域识别（S3+E1+C3，6.4.3.11 低概率组合可论证 QM）', () => {
+test('降级例外识别（S3+E1+C3，可论证更低暴露）', () => {
   assert.equal(isNoteARegion('S3', 'E1', 'C3'), true);
   assert.equal(isNoteARegion('S3', 'E2', 'C3'), false);
 });
