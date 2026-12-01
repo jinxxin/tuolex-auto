@@ -4,6 +4,7 @@ WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci
 COPY server/ .
+RUN mkdir -p data
 ENV NODE_OPTIONS=--max-old-space-size=1024
 RUN npm run build
 
@@ -12,5 +13,7 @@ WORKDIR /app/server
 ENV NODE_ENV=production
 COPY --from=build /app/server/dist ./dist
 COPY --from=build /app/server/node_modules ./node_modules
+# 自备 PAM 目录（可选）：构建上下文里没有该文件时为空目录，不影响启动
+COPY --from=build /app/server/data ./data
 EXPOSE 3000
 CMD ["node", "dist/index.js"]

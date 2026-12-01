@@ -118,7 +118,9 @@ export default function ProcessTab({ project }: { project: Project }) {
             </div>
           </div>
           <div style={{ marginTop: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-            <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11.5, color: '#8c8c8c' }} title={`${p.bps.length} BP · ${p.wps.length} WP${entryCountOf[p.code] ? ` · ${t('processTab.entriesCount', { n: entryCountOf[p.code] })}` : ''}`}>{p.bps.length} BP · {p.wps.length} WP{entryCountOf[p.code] ? ` · ${t('processTab.entriesCount', { n: entryCountOf[p.code] })}` : ''}</span>
+            {p.bps.length + p.wps.length === 0
+              ? <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11.5, color: '#8c8c8c' }} title={t('assess.noBp')}>{t('processTab.pamNotImported')}</span>
+              : <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: 11.5, color: '#8c8c8c' }} title={`${p.bps.length} BP · ${p.wps.length} WP${entryCountOf[p.code] ? ` · ${t('processTab.entriesCount', { n: entryCountOf[p.code] })}` : ''}`}>{p.bps.length} BP · {p.wps.length} WP{entryCountOf[p.code] ? ` · ${t('processTab.entriesCount', { n: entryCountOf[p.code] })}` : ''}</span>}
             <Tag color={meta.color} style={{ fontSize: 10.5, lineHeight: '16px', margin: 0, flexShrink: 0, cursor: 'pointer', whiteSpace: 'nowrap' }}
               onClick={(e) => {
                 e.stopPropagation();

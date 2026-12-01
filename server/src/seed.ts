@@ -14,18 +14,25 @@ function loadPamCatalog(): Record<string, PamEntry> {
     join(process.cwd(), 'data', 'pam-catalog.json'),
     join(__dirname, '..', '..', 'data', 'pam-catalog.json'),
   ].filter(Boolean) as string[];
+  let found: string | null = null;
   for (const f of candidates) {
     try {
       if (!existsSync(f)) continue;
+      found = f;
       const raw = JSON.parse(readFileSync(f, 'utf8'));
       const procs = raw.processes || raw;
-      if (procs && typeof procs === 'object') {
+      if (procs && typeof procs === 'object' && Object.keys(procs).length > 0) {
         console.log(`[seed] 已载入自备 PAM 目录：${f}（${Object.keys(procs).length} 个过程）`);
         return procs as Record<string, PamEntry>;
       }
+      console.warn(`[seed] PAM 目录文件存在但未解析出任何过程，按未导入处理：${f}`);
     } catch (e) {
       console.warn('[seed] PAM 目录解析失败，按未导入处理：', f, e);
     }
+  }
+  if (!found) {
+    console.warn('[seed] 未找到自备 PAM 目录（PAM_CATALOG_PATH 或 server/data/pam-catalog.json）；'
+      + 'BP/WP 目录为空，界面显示“未导入 PAM 目录”。容器场景请确认构建上下文包含该文件或改用挂载。');
   }
   return {};
 }

@@ -33,9 +33,9 @@ export const ASIL_COLOR: Record<FsAsil, string> = {
 };
 export const ASIL_TAG_TEXT: Record<FsAsil, string> = { QM: 'QM', A: 'ASIL A', B: 'ASIL B', C: 'ASIL C', D: 'ASIL D' };
 
-// ---------- ASIL 判定表只读视图（HARA 页对照表；36 格 + 短路说明） ----------
+// ---------- ASIL 定级视图（HARA 页按 S/E/C 现算；短路规则说明） ----------
 export const ASIL_TABLE_VIEW = {
-  note: 'ISO 26262-3:2018 Table 4（ASIL determination）。S0/E0/C0 短路 QM。S3+E1+C3 默认 A；若组合低概率情境总暴露 < E1 可论证 QM（标准 6.4.3.11，人工覆写需留痕）。',
+  note: '按 ISO 26262-3 方法论独立实现的 ASIL 定级结果。S0/E0/C0 短路 QM。S3+E1+C3 默认 A；若组合低概率情境总暴露 < E1 可论证 QM（标准 6.4.3.11，人工覆写需留痕）。',
   severities: ['S1', 'S2', 'S3'] as FsSeverity[],
   exposures: ['E1', 'E2', 'E3', 'E4'] as FsExposure[],
   controllabilities: ['C1', 'C2', 'C3'] as FsControllability[],
