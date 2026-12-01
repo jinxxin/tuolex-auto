@@ -1,8 +1,7 @@
 import * as XLSX from 'xlsx';
 import dayjs from 'dayjs';
 import type { TFunction } from 'i18next';
-import type { FsHazard, FsAsil, FsSeverity, FsExposure, FsControllability } from '../types';
-import { asilOf } from './asil';
+import type { FsHazard } from '../types';
 import { SEVERITY_OPTIONS, EXPOSURE_OPTIONS, CONTROLLABILITY_OPTIONS } from './data';
 
 // ============ HARA 工作表导出（Excel：数据页 + 定级说明页 + 参数定义页） ============
@@ -14,11 +13,6 @@ export interface HaraExportCtx {
   rows: FsHazard[];
   actor: { id: number; username: string };
   t: TFunction;
-}
-
-function asilCell(s: FsSeverity, e: FsExposure, c: FsControllability): FsAsil {
-  if (s === 'S0' || e === 'E0' || c === 'C0') return 'QM';
-  return asilOf(s, e, c);
 }
 
 export async function exportHaraSheet(ctx: HaraExportCtx): Promise<void> {
@@ -37,19 +31,20 @@ export async function exportHaraSheet(ctx: HaraExportCtx): Promise<void> {
   const ws = XLSX.utils.aoa_to_sheet([header, ...body]);
   ws['!cols'] = [{ wch: 10 }, { wch: 34 }, { wch: 22 }, { wch: 30 }, { wch: 5 }, { wch: 5 }, { wch: 5 }, { wch: 8 }, { wch: 9 }, { wch: 20 }, { wch: 40 }, { wch: 8 }, { wch: 16 }];
 
-  // ---- Sheet 2：ASIL 定级对照（S×E×C 组合结果 + 短路说明）----
-  const mat: (string | number)[][] = [['ASIL 定级对照（按 ISO 26262-3 方法论实现｜工具辅助，不复制标准表格）'], []];
-  mat.push(['S', 'E', 'C1', 'C2', 'C3']);
-  for (const s of ['S1', 'S2', 'S3'] as FsSeverity[]) {
-    for (const e of ['E1', 'E2', 'E3', 'E4'] as FsExposure[]) {
-      mat.push([s, e, asilCell(s, e, 'C1'), asilCell(s, e, 'C2'), asilCell(s, e, 'C3')]);
-    }
-  }
-  mat.push([]);
-  mat.push(['注：S0/E0/C0 短路 → QM；S3+E1+C3 默认 A，若组合低概率情境总暴露 < E1 可论证 QM（26262-3 6.4.3.11，人工覆写留痕）']);
-  mat.push(['本表为工具辅助，最终 ASIL 属工程判断。']);
-  const ws2 = XLSX.utils.aoa_to_sheet(mat);
-  ws2['!cols'] = [{ wch: 6 }, { wch: 6 }, { wch: 10 }, { wch: 10 }, { wch: 10 }];
+  // ---- Sheet 2：定级规则说明（仅文字口径，不铺 S×E×C 组合矩阵）----
+  const rules: (string | number)[][] = [
+    ['ASIL 定级规则（方法论口径｜工具辅助，不复刻标准表格）'],
+    [],
+    ['1. 短路规则', 'S0、E0、C0 任一为 0 级时结果直接为 QM，不再进入组合判定。'],
+    ['2. 组合判定', 'S1–S3、E1–E4、C1–C3 逐项组合，按平台内置方法论口径给出 ASIL。'],
+    ['3. 保守原则', '参数判断有疑时取更高等级；ASIL 属 Safety Goal 层，不落在部件。'],
+    ['4. 人工覆写', '低概率情境等特殊论证可人工覆写，须填写覆写原因并留审计痕迹。'],
+    ['5. 结果位置', '每个危害事件的 S/E/C 与判定结果见「HARA」页对应行。'],
+    [],
+    ['本页仅为规则说明；判定结果以逐条记录与工程确认为准。'],
+  ];
+  const ws2 = XLSX.utils.aoa_to_sheet(rules);
+  ws2['!cols'] = [{ wch: 14 }, { wch: 96 }];
 
   // ---- Sheet 3：参数定义 ----
   const defs: (string | number)[][] = [
@@ -77,10 +72,3 @@ export async function exportHaraSheet(ctx: HaraExportCtx): Promise<void> {
     before: null, after: null,
   });
 }
-
-// 定级全量单元格（供 MatrixModal 与 HARA 报告复用）
-export const ASIL_MATRIX_ROWS: { s: FsSeverity; e: FsExposure; c1: FsAsil; c2: FsAsil; c3: FsAsil }[] = (
-  ['S1', 'S2', 'S3'] as FsSeverity[]
-).flatMap((s) => (['E1', 'E2', 'E3', 'E4'] as FsExposure[]).map((e) => ({
-  s, e, c1: asilCell(s, e, 'C1'), c2: asilCell(s, e, 'C2'), c3: asilCell(s, e, 'C3'),
-})));
