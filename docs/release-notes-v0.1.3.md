@@ -10,7 +10,7 @@
 
 - **移除**随 i18n 字典打进 `dist` 的演示账号与初始口令文案（`demoNote` 死键，全仓无引用）。仓库与构建产物中不再出现账号口令明文。
 - `scripts/en-scan.mjs` **不再内置默认口令**：必须由 `EASY_SCAN_PASS` 或 `ADMIN_PASSWORD` 提供，缺失直接 `exit 2`。
-- **`SEED_DEMO` 默认改为 `false`**：全新部署不再自动播种演示项目。
+- **`SEED_DEMO` 默认改为 `false`**：全新部署不再自动播种演示项目。compose 默认值、`.env.example`、服务端回退值三处已统一（直接用 `docker run` 起 API 镜像、不传该变量，同样不播种）。
   - 需要演示数据：`SEED_DEMO=true docker compose up -d`（或 `.env` 里显式设置）。
   - **已有安装不受影响**：存量项目/需求/危害数据都在你自己的库里，升级不会删除任何数据。
 
@@ -53,7 +53,7 @@ Security hardening release. Removes plaintext credentials from build output and 
 
 - **Removed** the demo account/initial-password string that reached `dist` through the i18n dictionary (dead `demoNote` key, unreferenced in the codebase). No plaintext account password remains in the repo or build output.
 - `scripts/en-scan.mjs` **no longer ships a default password**: `EASY_SCAN_PASS` or `ADMIN_PASSWORD` is required, otherwise it exits with code 2.
-- **`SEED_DEMO` now defaults to `false`**: a fresh deployment no longer seeds demo projects automatically.
+- **`SEED_DEMO` now defaults to `false`**: a fresh deployment no longer seeds demo projects automatically. The compose default, `.env.example` and the server fallback are now aligned (running the API image directly with `docker run` and without the variable also seeds nothing).
   - Want demo data: `SEED_DEMO=true docker compose up -d` (or set it explicitly in `.env`).
   - **Existing installations are unaffected**: your projects/requirements/hazards live in your own database; upgrade deletes nothing.
 
