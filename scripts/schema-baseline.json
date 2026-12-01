@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "generatedFrom": "fresh-migrate",
+  "verifiedAt": "2026-12-01",
+  "tables": {
+    "aspice_processes": {},
+    "audit_logs": {},
+    "fs_hazards": {},
+    "project_members": {},
+    "projects": {},
+    "req_items": {},
+    "seqs": {},
+    "trace_links": {},
+    "users": {
+      "columns": [
+        "passwordHash",
+        "role",
+        "username"
+      ]
+    }
+  },
+  "ignoreExtraTables": true,
+  "ignoreExtraColumns": true
+}

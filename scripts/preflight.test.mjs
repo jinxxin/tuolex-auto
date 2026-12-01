@@ -1,0 +1,153 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
+import { tmpdir } from 'os';
+import { join } from 'path';
+import { checkConfig, compareSchema, checkArtifacts, waitForDb, run, EXIT } from './preflight.mjs';
+
+/** 截获 stderr，避免测试污染输出，同时用于断言日志内容 */
+function capture(fn) {
+  const chunks = [];
+  const orig = process.stderr.write.bind(process.stderr);
+  process.stderr.write = (c) => { chunks.push(String(c)); return true; };
+  return Promise.resolve(fn())
+    .finally(() => { process.stderr.write = orig; })
+    .then((result) => ({ result, out: chunks.join('') }));
+}
+
+const baseEnv = {
+  NODE_ENV: 'production',
+  PORT: '3000',
+  PGHOST: 'db', PGPORT: '5432', PGUSER: 'u', PGPASSWORD: 'p', PGDATABASE: 'd',
+  JWT_SECRET: 'x'.repeat(40),
+};
+
+// ---------- 1 全配齐 ----------
+test('1. 配置齐全 → 无错误无警告', () => {
+  const r = checkConfig(baseEnv);
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings, []);
+});
+
+// ---------- 2 缺失 ----------
+test('2. 缺 JWT_SECRET → missing', () => {
+  const { JWT_SECRET, ...env } = baseEnv;
+  const r = checkConfig(env);
+  assert.equal(r.errors.length, 1);
+  assert.equal(r.errors[0].key, 'JWT_SECRET');
+  assert.equal(r.errors[0].reason, 'missing');
+});
+
+// ---------- 3 仓库默认值 ----------
+test('3. JWT_SECRET 等于仓库默认值 → repository-default', () => {
+  const r = checkConfig({ ...baseEnv, JWT_SECRET: 'easyx-dev-secret-change-me' });
+  assert.equal(r.errors[0]?.reason, 'repository-default');
+});
+
+// ---------- 4 短密钥只 WARN ----------
+test('4. 20 位密钥 → 只 WARN 不报错（两段制）', () => {
+  const r = checkConfig({ ...baseEnv, JWT_SECRET: 'a'.repeat(20) });
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.warnings[0]?.key, 'JWT_SECRET');
+  assert.equal(r.warnings[0]?.reason, 'short');
+});
+
+// ---------- 5 严格模式 ----------
+test('5. 同 4 + PREFLIGHT_STRICT → 硬失败', () => {
+  const r = checkConfig({ ...baseEnv, JWT_SECRET: 'a'.repeat(20) }, { strict: true });
+  assert.equal(r.errors[0]?.reason, 'short');
+});
+
+// ---------- 6 DB 不可达 ----------
+test('6. DB 一直不可达 → ok=false, reason=unreachable', async () => {
+  const pool = { query: async () => { throw new Error('ECONNREFUSED'); } };
+  const r = await waitForDb(pool, { timeoutMs: 30, intervalMs: 10 });
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'unreachable');
+  assert.ok(r.attempts >= 1);
+});
+
+// ---------- 7 缺表 ----------
+test('7. 缺 projects 表 → missing 含表名', () => {
+  const actual = [{ table: 'users', column: 'username' }];
+  const baseline = { tables: { users: { columns: ['username'] }, projects: {} } };
+  const r = compareSchema(actual, baseline);
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.missing, ['projects']);
+});
+
+// ---------- 8 缺列 ----------
+test('8. 缺 users.role → missing 含列', () => {
+  const actual = [{ table: 'users', column: 'username' }, { table: 'users', column: 'passwordHash' }];
+  const baseline = { tables: { users: { columns: ['username', 'passwordHash', 'role'] } } };
+  const r = compareSchema(actual, baseline);
+  assert.deepEqual(r.missing, ['users.role']);
+});
+
+// ---------- 9 基线非法 ----------
+test('9. 基线文件内容非法 → baseline-invalid', () => {
+  const r = compareSchema([{ table: 'users', column: 'username' }], {});
+  assert.equal(r.ok, false);
+  assert.equal(r.reason, 'baseline-invalid');
+});
+
+// ---------- 10 SKIP 生产必须 WARN ----------
+test('10. PREFLIGHT_SKIP=db 且生产 → 必须打 WARN', async () => {
+  const { out } = await capture(() => run(['--only=config'], { ...baseEnv, PREFLIGHT_SKIP: 'db' }));
+  assert.match(out, /WARN PREFLIGHT_SKIP=db/);
+});
+
+// ---------- 11 PREFLIGHT=0 ----------
+test('11. PREFLIGHT=0 → 通过且留痕', async () => {
+  const { result, out } = await capture(() => run(['--only=config'], { ...baseEnv, PREFLIGHT: '0' }));
+  assert.equal(result, EXIT.OK);
+  assert.match(out, /disabled by PREFLIGHT=0/);
+});
+
+// ---------- 12 产物 ----------
+test('12. 产物校验：缺 index.html / 过小 / 正常', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'pf-art-'));
+  assert.equal(checkArtifacts(dir).reason, 'index.html-missing');
+
+  writeFileSync(join(dir, 'index.html'), 'x'.repeat(100));
+  assert.equal(checkArtifacts(dir).reason, 'index.html-too-small');
+
+  writeFileSync(join(dir, 'index.html'), 'x'.repeat(4096));
+  mkdirSync(join(dir, 'assets'));
+  writeFileSync(join(dir, 'assets', 'index-abc.js'), 'console.log(1)');
+  assert.equal(checkArtifacts(dir).ok, true);
+
+  // assets 存在但无 js
+  const dir2 = mkdtempSync(join(tmpdir(), 'pf-art2-'));
+  writeFileSync(join(dir2, 'index.html'), 'x'.repeat(4096));
+  mkdirSync(join(dir2, 'assets'));
+  writeFileSync(join(dir2, 'assets', 'a.css'), 'body{}');
+  assert.equal(checkArtifacts(dir2).reason, 'no-js-assets');
+});
+
+// ---------- 13 只锁表不锁列（防误伤） ----------
+test('13. 基线只锁 users 三列时，其他表多/少列都不报', () => {
+  const actual = [
+    { table: 'users', column: 'username' },
+    { table: 'users', column: 'passwordHash' },
+    { table: 'users', column: 'role' },
+    { table: 'projects', column: 'id' }, // 该表基线只要求存在
+  ];
+  const baseline = { tables: { users: { columns: ['username', 'passwordHash', 'role'] }, projects: {} } };
+  assert.equal(compareSchema(actual, baseline).ok, true);
+});
+
+// ---------- 14 日志不含密钥值 ----------
+test('14. 失败日志不含任何 env 值（含密码与 host）', async () => {
+  const secret = 'S3cr3t-Value-Should-Never-Appear';
+  const env = { ...baseEnv, JWT_SECRET: secret, PGHOST: 'pg-internal-hostname' };
+  delete env.PGDATABASE;
+  const { result, out } = await capture(() => run(['--only=config'], env));
+  assert.equal(result, EXIT.CONFIG);
+  assert.equal(out.includes(secret), false);
+  assert.equal(out.includes('pg-internal-hostname'), false);
+  const lastLine = out.trim().split('\n').pop();
+  const parsed = JSON.parse(lastLine);
+  assert.equal(parsed.code, EXIT.CONFIG);
+  assert.ok(Array.isArray(parsed.missing));
+});
