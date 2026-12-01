@@ -123,7 +123,8 @@ jobs:
       - name: Schema baseline drift
         run: |
           if ! diff -u scripts/schema-baseline.json /tmp/baseline.json; then
-            echo "::error::schema 基线漂移：把上方 +++ /tmp/baseline.json 的内容作为【独立提交】更新 scripts/schema-baseline.json（当 lockfile 管）"
+            echo "::error::schema 基线漂移：把上方 +++ /tmp/baseline.json 作为【独立提交】更新 scripts/schema-baseline.json（当 lockfile 管）"
+            echo "::error::若 diff 只有格式/键序变化（导出器本身改了输出），也请在 PR 描述里说明，并与 schema 变更分开提交"
             exit 1
           fi
 
