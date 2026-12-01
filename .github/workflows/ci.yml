@@ -109,7 +109,8 @@ jobs:
           cache: npm
 
       - name: Install server deps
-        run: npm ci --no-audit --no-fund
+        # job 级 NODE_ENV=production 会让 npm ci 跳过 devDependencies，tsc 缺席 → build 必红
+        run: npm ci --include=dev --no-audit --no-fund
         working-directory: server
 
       - name: Build server
