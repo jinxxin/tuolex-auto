@@ -465,7 +465,7 @@ export default function HaraPage() {
         </Space>
       </Modal>
 
-      {/* 判定表只读对照 */}
+      {/* ASIL 定级查询器（现算结果 + 规则说明，不铺组合表） */}
       <AsilMatrixModal open={refOpen} onClose={() => setRefOpen(false)} />
     </Card>
   );

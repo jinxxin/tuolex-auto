@@ -67,7 +67,7 @@ safety plan (lifecycle tailoring), audit package export
 4. **Confirm the classification**: the rationale is mandatory (HARA report evidence); once confirmed, the hazard becomes a candidate for SG generation.
 5. **Manual override**: for special arguments (e.g. a QM argument for a low-probability combination under clause 6.4.3.11) → enable the override switch → select the ASIL manually + **the override reason is mandatory** (recorded in the audit trail).
 6. **ASIL rating lookup**: top-right "ASIL rating" to view the S/E/C result and the short-circuit rules, making reviews transparent.
-7. **Export the HARA sheet**: Excel with 3 sheets (data / determination table / parameter definitions); an EXPORT audit entry is written automatically.
+7. **Export the HARA sheet**: Excel with 3 sheets (data / rating rules / parameter definitions); an EXPORT audit entry is written automatically.
 
 **Domain notes**: HARA **does not consider safety mechanisms internal to the item** (those are subsequent measures); classification should be **conservative** (when in doubt, take the higher level); S/E/C are engineering judgments — the platform provides calculation support and a traceable record.
 
