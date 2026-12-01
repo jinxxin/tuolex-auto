@@ -4,6 +4,19 @@
 
 格式参考 Keep a Changelog；版本号遵循 SemVer。
 
+## [0.1.3] — 2026-12-01
+
+### 安全
+
+- 移除随 i18n 字典打进构建产物的演示账号与初始口令文案（`demoNote` 死键）；仓库不再包含任何账号口令明文。
+- `scripts/en-scan.mjs` 不再内置默认口令：必须由 `EASY_SCAN_PASS` 或 `ADMIN_PASSWORD` 环境变量提供，缺失直接退出。
+- 社区版 `SEED_DEMO` 默认改为 `false`：首次部署不再自动播种演示项目；需要演示数据请显式 `SEED_DEMO=true`（已有安装的存量数据不受影响）。
+
+### 新增
+
+- 构建期密钥门禁 `scripts/check-dist-secrets.mjs`：扫描 `dist` 中的硬编码口令赋值、已知开发默认值、云厂商密钥、私钥块、「口令词 + 数字弱值」；fail-closed（目标不存在、产物为空、白名单不可读、白名单正则非法均判失败）；日志只输出规则名与打码片段；支持 `.secret-gate-allowlist` 按相对路径白名单（第三方库 base64 误报用）。
+- CI（`ci` job 构建后）与 `deploy/Dockerfile.web.community`（镜像构建期）均已接入该门禁，命中即构建失败。
+
 ## [0.1.2] — 2026-11-30
 
 ### 移除

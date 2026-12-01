@@ -4,6 +4,19 @@
 
 Format follows Keep a Changelog; version numbers follow SemVer.
 
+## [0.1.3] — 2026-12-01
+
+### Security
+
+- Removed the demo-account/initial-password string that was shipped in build output through the i18n dictionary (dead `demoNote` key); the repo now contains no plaintext account passwords.
+- `scripts/en-scan.mjs` no longer ships a default password: `EASY_SCAN_PASS` or `ADMIN_PASSWORD` is required; it exits when absent.
+- Community `SEED_DEMO` now defaults to `false`: a fresh deployment no longer seeds demo projects automatically; set `SEED_DEMO=true` explicitly if you want demo data (existing installations are unaffected).
+
+### Added
+
+- Build-time secret gate `scripts/check-dist-secrets.mjs`: scans `dist` for hardcoded password assignments, known dev defaults, cloud keys, private-key blocks and "password word + weak digits"; fail-closed (missing target, empty output, unreadable/invalid allowlist all fail); logs only rule name + masked excerpt; supports `.secret-gate-allowlist` path allowlist for third-party base64 false positives.
+- Wired into CI (after build) and `deploy/Dockerfile.web.community` (image build); a hit fails the build.
+
 ## [0.1.2] — 2026-11-30
 
 ### Removed
