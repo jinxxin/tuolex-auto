@@ -26,10 +26,18 @@ import { join, extname, relative, sep, resolve } from 'path';
 
 const argv = process.argv.slice(2);
 let allowlistPath = null;
+let maxBytes = 12 * 1024 * 1024; // 可用 --max-bytes 调整；超限即失败（大文件正是藏密钥的姿势）
 const targets = [];
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === '--allowlist' || argv[i] === '-a') {
     allowlistPath = argv[++i];
+  } else if (argv[i] === '--max-bytes') {
+    const n = Number(argv[++i]);
+    if (!Number.isFinite(n) || n <= 0) {
+      console.error('[secret-gate] ❌ --max-bytes 需要正整数');
+      process.exit(2);
+    }
+    maxBytes = n;
   } else {
     targets.push(argv[i]);
   }
@@ -61,7 +69,6 @@ if (allowlistPath) {
 }
 
 const EXTS = new Set(['.js', '.mjs', '.cjs', '.html', '.css', '.json', '.map', '.txt', '.svg']);
-const MAX_BYTES = 12 * 1024 * 1024;
 
 const RULES = [
   // 独立键名 + 「像口令的值」：避开 inputPassword / password:"Password" 这类 UI 属性
@@ -75,11 +82,18 @@ const RULES = [
   { name: '私钥块', re: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g },
   { name: '弱口令字面量', re: /['"`](?:123456|admin123|password123|admin888)['"`]/g },
   // 2026-12-01 事故复现：口令词后面直接跟数字（"初始密码 123456"、"默认口令：888888"）
-  // 该形状不会命中上面的「弱口令字面量」（值没有被引号单独包裹）
+  // 该形状不会命中上面的「弱口令字面量」（值没有被引号单独包裹）。
+  // 拆成中英两条：中文允许省略分隔符（事故串就是"初始密码 123456"），英文必须有 :/= 且加词边界，
+  // 避免 password2024 / inputPassword1234 这类误报；两边都排除 19xx/20xx 年份。
   {
-    name: '口令词+数字弱值',
-    re: /(?:初始口令|初始密码|默认口令|默认密码|演示账号|演示口令|password|passwd|pwd)\s*(?:是|为|：|:|=|＝)?\s*['"`]?(\d{4,8})['"`]?/gi,
-    check: (v) => /^\d{4,8}$/.test(v),
+    name: '口令词+数字弱值(zh)',
+    re: /(?:初始|默认|演示)(?:口令|密码|账号)\s*[:：=为是]?\s*['"`]?(\d{4,8})['"`]?/gi,
+    check: (v) => !/^(19|20)\d{2}$/.test(v),
+  },
+  {
+    name: '口令词+数字弱值(en)',
+    re: /(?<![A-Za-z0-9_])(?:password|passwd|pwd)\s*[:=]\s*['"`]?(\d{4,8})['"`]?/gi,
+    check: (v) => !/^(19|20)\d{2}$/.test(v),
   },
 ];
 
@@ -118,28 +132,33 @@ if (scannable.length === 0) {
 }
 
 const hits = [];
-let skippedBig = 0;
+const oversized = [];
 for (const { abs: f, rel } of scannable) {
   if (allow.some((re) => re.test(rel))) continue; // 白名单只按路径跳文件，逐条 regex 可审
   let text;
   try { text = readFileSync(f, 'utf8'); } catch { continue; }
-  if (text.length > MAX_BYTES) { skippedBig++; continue; }
+  if (text.length > maxBytes) { oversized.push(`${f} (${Math.round(text.length / 1024 / 1024)}MB)`); continue; }
   for (const rule of RULES) {
     rule.re.lastIndex = 0;
     let m;
+    let shown = 0;
     while ((m = rule.re.exec(text)) !== null) {
       if (rule.check && !rule.check(m[1] ?? m[0])) continue;
       // 只露类别 + 前 6 字符 + 行号，避免门禁日志本身泄漏
       const line = text.slice(0, m.index).split('\n').length;
       hits.push(`${f}:${line} [${rule.name}] ${m[0].slice(0, 6)}***`);
+      shown++;
       if (rule.re.lastIndex === m.index) rule.re.lastIndex++;
-      break;
+      if (shown >= 3) break; // 每个规则每文件最多报 3 处，够定位即可
     }
   }
 }
 
-if (skippedBig > 0) {
-  console.warn(`[secret-gate] ⚠️  ${skippedBig} 个文件超过 ${MAX_BYTES / 1024 / 1024}MB 被跳过（若产物异常请先查构建）`);
+if (oversized.length > 0) {
+  console.error(`[secret-gate] ❌ 有 ${oversized.length} 个文件超过 ${Math.round(maxBytes / 1024 / 1024)}MB，未扫描（fail-closed）：`);
+  for (const o of oversized.slice(0, 5)) console.error('  ' + o);
+  console.error('  产物里出现超大文件本身就可疑；确属正常请显式提高上限：--max-bytes <字节数>');
+  process.exit(2);
 }
 
 if (hits.length > 0) {
