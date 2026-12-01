@@ -11,64 +11,22 @@
  */
 import { writeFileSync } from 'fs';
 import { createRequire } from 'module';
+import { existsSync } from 'fs';
+import { dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
 
-/** 从仓库根运行时 pg 在 server/node_modules；容器内则在工作目录。两种都试。 */
-async function loadPg() {
-  try {
-    return await import('pg');
-  } catch {
-    const requireFromServer = createRequire(new URL('../server/package.json', import.meta.url));
-    return requireFromServer('pg');
+/** 与 preflight 同一契约：向上找含 node_modules/pg 的那一层，不做魔法回退 */
+function loadPg() {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i++) {
+    for (const cand of [join(dir, 'server', 'node_modules', 'pg'), join(dir, 'node_modules', 'pg')]) {
+      if (existsSync(join(cand, 'package.json'))) return createRequire(join(dirname(cand), 'index.js'))('pg');
+    }
+    const up = dirname(dir);
+    if (up === dir) break;
+    dir = up;
   }
-}
-
-/** 基线覆盖的表（与 scripts/schema-baseline.json 保持一致；改这里要同 PR 改 JSON） */
-export const CANONICAL_TABLES = [
-  'audit_logs',
-  'aspice_processes',
-  'fs_hazards',
-  'project_members',
-  'projects',
-  'req_items',
-  'seqs',
-  'trace_links',
-  'users',
-];
-
-/** 只对这些表的这些列做列级锁定（其余仅锁表存在） */
-export const COLUMN_LOCKS = {
-  users: ['username', 'passwordHash', 'role'],
-};
-
-/**
- * 纯函数：把 information_schema 行转成基线 JSON（排序确定）。
- * @param {Array<{table:string,column:string}>} rows
- */
-export function buildBaseline(rows, { generatedFrom = 'fresh-migrate', verifiedAt } = {}) {
-  const byTable = new Map();
-  for (const r of rows) {
-    if (!byTable.has(r.table)) byTable.set(r.table, []);
-    byTable.get(r.table).push(r.column);
-  }
-
-  const tables = {};
-  for (const t of [...CANONICAL_TABLES].sort()) {
-    if (!byTable.has(t)) continue; // 缺表交给 diff/CI 报红，不在这里静默补
-    const lock = COLUMN_LOCKS[t];
-    tables[t] = lock
-      ? { columns: [...lock].sort().filter((c) => byTable.get(t).includes(c)) }
-      : {};
-  }
-
-  return {
-    version: 1,
-    generatedFrom,
-    verifiedAt: verifiedAt ?? new Date().toISOString().slice(0, 10),
-    tables,
-    ignoreExtraTables: true,
-    ignoreExtraColumns: true,
-  };
+  throw new Error('SERVER_ROOT_NOT_FOUND: 请在 server 目录或镜像内运行');
 }
 
 async function main() {
@@ -76,7 +34,7 @@ async function main() {
   const shouldInit = argv.includes('--init');
   const outPath = argv.find((a) => a.startsWith('--out='))?.split('=')[1];
 
-  const pg = await loadPg();
+  const pg = loadPg();
   const Pool = pg.default?.Pool ?? pg.Pool;
   const pool = new Pool({
     host: process.env.PGHOST, port: Number(process.env.PGPORT ?? 5432),

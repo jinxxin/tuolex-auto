@@ -15,21 +15,40 @@
 import { readdirSync, statSync } from 'fs';
 import { join } from 'path';
 import { createRequire } from 'module';
+import { existsSync } from 'fs';
+import { dirname, basename, join as joinPath } from 'path';
+import { fileURLToPath } from 'url';
 
-/** pg 可能在 server/node_modules（仓库根运行）或工作目录（容器内） */
-async function loadPg() {
-  try {
-    return await import('pg');
-  } catch {
-    try {
-      const requireFromServer = createRequire(new URL('../server/package.json', import.meta.url));
-      return requireFromServer('pg');
-    } catch {
-      return await import('pg'); // 抛原始错误，便于定位
+/**
+ * 单一入口契约：pg 只从「自身所在目录向上找到的、含 node_modules/pg 的那一层」加载。
+ * - 镜像里：/app/server/scripts → 向上命中 /app/server/node_modules/pg
+ * - 仓库里：<repo>/scripts → 向上命中 <repo>/server/node_modules/pg
+ * 找不到就明确报错（exit 2），不做「猜别的目录」的魔法回退。
+ */
+export function resolvePgBase() {
+  let dir = dirname(fileURLToPath(import.meta.url));
+  for (let i = 0; i < 6; i++) {
+    for (const cand of [joinPath(dir, 'server', 'node_modules', 'pg'), joinPath(dir, 'node_modules', 'pg')]) {
+      if (existsSync(joinPath(cand, 'package.json'))) return { anchor: joinPath(dirname(cand), 'index.js') };
     }
+    const up = dirname(dir);
+    if (up === dir) break;
+    dir = up;
   }
+  return null;
 }
 
+export function loadPg() {
+  const base = resolvePgBase();
+  if (!base) {
+    const err = new Error('SERVER_ROOT_NOT_FOUND');
+    err.code = 'SERVER_ROOT_NOT_FOUND';
+    throw err;
+  }
+  return createRequire(base.anchor)('pg');
+}
+
+/** 退出码（对外接口） */
 export const EXIT = { OK: 0, CONFIG: 2, DB: 3, SCHEMA: 4, ARTIFACTS: 5 };
 
 /** 仓库里公开可见的默认值：出现在生产即为错误 */
@@ -209,7 +228,14 @@ export async function run(argv = process.argv.slice(2), env = process.env) {
     if (skip.has('db') || skip.has('schema')) {
       log('[preflight] skip db/schema');
     } else {
-      const pg = await loadPg();
+      let pg;
+      try {
+        pg = loadPg();
+      } catch (e) {
+        log('[preflight] FAIL runtime: 找不到 server/package.json（请在 server 目录或镜像内运行）');
+        fatalJson('runtime', EXIT.CONFIG, { reason: e?.code ?? 'SERVER_ROOT_NOT_FOUND' });
+        return EXIT.CONFIG;
+      }
       const Pool = pg.default?.Pool ?? pg.Pool;
       pool = new Pool({
         host: env.PGHOST, port: Number(env.PGPORT), user: env.PGUSER,
