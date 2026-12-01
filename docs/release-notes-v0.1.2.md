@@ -7,10 +7,9 @@
 ## 变更
 
 - **移除**过程库中逐条转录的 VDA Automotive SPICE PAM 派生 BP（基础实践）/ WP（工作产品）目录；过程骨架（编号、名称、目的摘要）保留
-- **新增客户自备目录导入**：
-  - 前端：把授权副本放到 `src/core/aspice/pam-catalog.local.json`（已在 `.gitignore`，构建时合并，不入库）
-  - 服务端：设置 `PAM_CATALOG_PATH`，或放到 `data/pam-catalog.json`（首建库时载入；按 `PAM_CATALOG_PATH` → 当前目录 → 包内目录 的顺序取第一个存在的文件）
-  - 未导入时界面显示「未导入 PAM 目录」，其余功能不受影响
+- **新增客户自备目录导入（服务端）**：设置 `PAM_CATALOG_PATH`，或把授权副本放到 `server/data/pam-catalog.json`（首次建库时载入；按 `PAM_CATALOG_PATH` → 当前目录 → 包内目录 顺序取第一个存在的文件）。Docker Compose 部署可只读挂载该文件
+  - 未导入（或未接入时）界面显示「未导入 PAM 目录」，其余功能不受影响
+  - 前端不提供导入路径（仓库不含也不加载任何目录内容；界面数据源为服务端库表）
 - **HARA「ASIL 判定表」改为查询器**：选 S / E / C 实时给出 ASIL，不再呈现标准原表版式；判定逻辑按 ISO 26262-3 方法论独立实现
 - 文档：`docs/fs-guide`（中英）措辞改为方法引用；README 增加法律声明；`SECURITY.md` 增加历史版本说明
 - 安全：`asil.ts` 注释改为方法论口径，不再逐字引用标准表号与注脚
@@ -19,7 +18,7 @@
 
 - **无数据库 schema 变更、无 API 变更、无配置格式变更**
 - **升级不会清空旧数据**：过程库只在表为空时灌入种子；已有安装中的 BP/WP 记录仍在，v0.1.2 不会自动删除
-- 如需彻底合规：清空 `aspice_processes` 表后，导入你方持有授权的目录（服务端 `PAM_CATALOG_PATH` 或 `data/pam-catalog.json`；前端自备目录需在构建镜像时提供）
+- 如需彻底合规：清空 `aspice_processes` 表后，导入你方持有授权的目录（服务端 `PAM_CATALOG_PATH` 或 `server/data/pam-catalog.json`）
 - 自托管升级：`docker compose pull && docker compose up -d`（或重新 `docker compose build`）
 
 ## 历史版本
@@ -48,10 +47,9 @@ Compliance remediation release. Removes third-party process-assessment catalog c
 ### Changed
 
 - **Removed** the per-item transcribed VDA Automotive SPICE PAM-derived BP (base practice) / WP (work product) catalogs from the process library; the process skeleton (ID, name, purpose summary) remains
-- **Customer-supplied catalog import**:
-  - Frontend: place your licensed copy at `src/core/aspice/pam-catalog.local.json` (gitignored, merged at build time, never committed)
-  - Server: set `PAM_CATALOG_PATH`, or place `data/pam-catalog.json` (loaded on first database init; first existing file wins: `PAM_CATALOG_PATH` → working directory → package data dir)
+- **Customer-supplied catalog import (server-side)**: set `PAM_CATALOG_PATH`, or place your licensed copy at `server/data/pam-catalog.json` (loaded on first database init; first existing file wins: `PAM_CATALOG_PATH` → working directory → package data dir). Docker Compose deployments can mount that file read-only
   - When no catalog is imported, the UI shows "PAM catalog not imported"; all other features work as before
+  - There is no frontend import path: the repo ships and loads no catalog content, and the UI reads from the server database
 - **HARA ASIL table replaced by a calculator**: pick S / E / C and get the ASIL instantly; the standard's table layout is no longer rendered. Determination logic is implemented independently per ISO 26262-3 methodology
 - Docs: `docs/fs-guide` (zh/en) reworded to methodology references; README legal notice; `SECURITY.md` historical-release note
 - Security: `asil.ts` comments rewritten in methodology wording, no verbatim table or footnote reproduction
@@ -60,7 +58,7 @@ Compliance remediation release. Removes third-party process-assessment catalog c
 
 - **No database schema change, no API change, no config format change**
 - **Upgrade does not wipe existing data**: the process library is seeded only when the table is empty; BP/WP records already in your installation remain, and v0.1.2 does not delete them
-- For full compliance: clear `aspice_processes`, then import your licensed catalog (server `PAM_CATALOG_PATH` or `data/pam-catalog.json`; frontend catalog must be supplied at image build time)
+- For full compliance: clear `aspice_processes`, then import your licensed catalog (server `PAM_CATALOG_PATH` or `server/data/pam-catalog.json`)
 - Self-hosted: `docker compose pull && docker compose up -d` (or rebuild with `docker compose build`)
 
 ### Historical releases
