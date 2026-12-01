@@ -54,7 +54,7 @@ jobs:
         run: npm run test:fs
 
       - name: Preflight unit tests
-        run: node --test scripts/preflight.test.mjs
+        run: node --test scripts/preflight.test.mjs scripts/export-schema-baseline.test.mjs
 
       - name: Build
         run: npm run build

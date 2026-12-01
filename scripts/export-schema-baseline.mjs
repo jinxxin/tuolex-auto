@@ -15,6 +15,49 @@ import { existsSync } from 'fs';
 import { dirname, basename, join } from 'path';
 import { fileURLToPath } from 'url';
 
+/** 基线覆盖的表（与 scripts/schema-baseline.json 保持一致；改这里要同 PR 改 JSON） */
+export const CANONICAL_TABLES = [
+  'audit_logs',
+  'aspice_processes',
+  'fs_hazards',
+  'project_members',
+  'projects',
+  'req_items',
+  'seqs',
+  'trace_links',
+  'users',
+];
+
+/** 只对这些表的这些列做列级锁定（其余仅锁表存在） */
+export const COLUMN_LOCKS = {
+  users: ['username', 'passwordHash', 'role'],
+};
+
+/**
+ * 纯函数：information_schema 行 → 基线 JSON。
+ * 排序确定：表按字典序、列按字典序、固定缩进 + 末尾换行，保证两次导出字节一致。
+ */
+export function buildBaseline(rows, { generatedFrom = 'fresh-migrate', verifiedAt } = {}) {
+  const byTable = new Map();
+  for (const r of rows) {
+    if (!byTable.has(r.table)) byTable.set(r.table, []);
+    byTable.get(r.table).push(r.column);
+  }
+
+  const tables = {};
+  for (const t of [...CANONICAL_TABLES].sort()) {
+    if (!byTable.has(t)) continue; // 缺表交给调用方/CI 报红，不在这里静默补
+    const lock = COLUMN_LOCKS[t];
+    tables[t] = lock
+      ? { columns: [...lock].filter((c) => byTable.get(t).includes(c)).sort() }
+      : {};
+  }
+
+  const out = { version: 1, generatedFrom, tables, ignoreExtraTables: true, ignoreExtraColumns: true };
+  if (verifiedAt) out.verifiedAt = verifiedAt; // 仅显式传入才写，避免每天 diff 假红
+  return out;
+}
+
 /** 与 preflight 同一契约：向上找含 node_modules/pg 的那一层，不做魔法回退 */
 function loadPg() {
   let dir = dirname(fileURLToPath(import.meta.url));
