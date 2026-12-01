@@ -31,9 +31,9 @@ services:
       SEED_DEMO: ${SEED_DEMO:-true}
       # 自备 PAM 目录（可选）：容器内路径，默认读 /app/server/data/pam-catalog.json
       PAM_CATALOG_PATH: ${PAM_CATALOG_PATH:-}
-    volumes:
-      # 可选：宿主机有授权副本时取消注释（文件不存在时请勿启用）
-      # - ./server/data/pam-catalog.json:/app/server/data/pam-catalog.json:ro
+    # 可选：宿主机有授权副本时启用只读挂载（文件不存在时请勿启用）
+    #   - ./server/data/pam-catalog.json:/app/server/data/pam-catalog.json:ro
+    volumes: []
     depends_on:
       db:
         condition: service_healthy
