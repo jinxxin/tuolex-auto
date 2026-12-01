@@ -4,6 +4,8 @@ WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
 RUN npm ci
 COPY server/ .
+# 启动自检脚本与 schema 基线（仓库根 scripts/，需显式带进镜像）
+COPY scripts/preflight.mjs scripts/schema-baseline.json ./scripts/
 RUN mkdir -p data
 ENV NODE_OPTIONS=--max-old-space-size=1024
 RUN npm run build
@@ -19,5 +21,7 @@ COPY --from=build /app/server/dist ./dist
 COPY --from=build /app/server/node_modules ./node_modules
 # 自备 PAM 目录（可选）：构建上下文里没有该文件时为空目录，不影响启动
 COPY --from=build /app/server/data ./data
+COPY --from=build /app/server/scripts ./scripts
 EXPOSE 3000
-CMD ["node", "dist/index.js"]
+# 先跑启动自检再 exec 业务进程：失败带退出码退出，exec 保证 SIGTERM 透传
+CMD ["sh", "-c", "node scripts/preflight.mjs && exec node dist/index.js"]
