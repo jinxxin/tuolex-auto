@@ -12,7 +12,7 @@ Format follows Keep a Changelog; version numbers follow SemVer.
 
 ### Added
 
-- Customer-supplied PAM catalog import: frontend `src/core/aspice/pam-catalog.local.json` (merged at build time, never committed); server `PAM_CATALOG_PATH` or `data/pam-catalog.json` (loaded on first DB init; first existing file wins).
+- Customer-supplied PAM catalog import (server-side): `PAM_CATALOG_PATH` or `server/data/pam-catalog.json` (loaded on first DB init; first existing file wins; Compose can mount it read-only). The repo ships and loads no catalog content; the UI reads from the server database.
 
 ### Changed
 

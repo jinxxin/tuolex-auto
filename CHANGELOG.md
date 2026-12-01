@@ -12,7 +12,7 @@
 
 ### 新增
 
-- 客户自备 PAM 目录导入：前端 `src/core/aspice/pam-catalog.local.json`（构建期合并，不入库）；服务端 `PAM_CATALOG_PATH` 或 `data/pam-catalog.json`（首建库时载入，取第一个存在的文件）。
+- 客户自备 PAM 目录导入（服务端）：`PAM_CATALOG_PATH` 或 `server/data/pam-catalog.json`（首建库时载入，取第一个存在的文件；Compose 可只读挂载）。仓库不含也不加载任何目录内容，界面数据源为服务端库表。
 
 ### 变更
 
