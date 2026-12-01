@@ -37,7 +37,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    restart: unless-stopped
+    # api 跑 preflight：exit 2/4/5 属配置/基线/产物问题，重启无意义，限制重试次数
+    restart: on-failure:3
 
   web:
     build:

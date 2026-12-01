@@ -53,6 +53,9 @@ jobs:
       - name: Unit tests
         run: npm run test:fs
 
+      - name: Preflight unit tests
+        run: node --test scripts/preflight.test.mjs scripts/export-schema-baseline.test.mjs
+
       - name: Build
         run: npm run build
 
@@ -69,6 +72,62 @@ jobs:
       - name: Server type-check
         run: npm run typecheck
         working-directory: server
+
+  schema-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # 独立 job：迁移 + 起 PG 会拖长 build 关键路径，且只有改 schema 时才需要真红
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: tuolex
+          POSTGRES_PASSWORD: tuolex
+          POSTGRES_DB: tuolex_auto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tuolex -d tuolex_auto"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: tuolex
+      PGPASSWORD: tuolex
+      PGDATABASE: tuolex_auto
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install server deps
+        # job 级 NODE_ENV=production 会让 npm ci 跳过 devDependencies，tsc 缺席 → build 必红
+        run: npm ci --include=dev --no-audit --no-fund
+        working-directory: server
+
+      - name: Build server
+        run: npm run build
+        working-directory: server
+
+      # 从「空库」跑全量迁移后导出；禁用任何已有 dump，保证基线反映真实初始 schema
+      - name: Export baseline from fresh DB
+        run: node scripts/export-schema-baseline.mjs --init --out=/tmp/baseline.json
+
+      - name: Schema baseline drift
+        run: |
+          if ! diff -u scripts/schema-baseline.json /tmp/baseline.json; then
+            echo "::error::schema 基线漂移：把上方 +++ /tmp/baseline.json 作为【独立提交】更新 scripts/schema-baseline.json（当 lockfile 管）"
+            echo "::error::若 diff 只有格式/键序变化（导出器本身改了输出），也请在 PR 描述里说明，并与 schema 变更分开提交"
+            exit 1
+          fi
 
   secrets:
     runs-on: ubuntu-latest
