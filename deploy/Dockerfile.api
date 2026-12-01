@@ -24,4 +24,4 @@ COPY --from=build /app/server/data ./data
 COPY --from=build /app/server/scripts ./scripts
 EXPOSE 3000
 # 先跑启动自检再 exec 业务进程：失败带退出码退出，exec 保证 SIGTERM 透传
-CMD ["sh", "-c", "node scripts/preflight.mjs && exec node dist/index.js"]
+CMD ["sh", "-c", "node scripts/preflight.mjs --only=config,db,schema && exec node dist/index.js"]

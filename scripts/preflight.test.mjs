@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
-import { checkConfig, compareSchema, checkArtifacts, waitForDb, run, EXIT } from './preflight.mjs';
+import { checkConfig, compareSchema, checkArtifacts, waitForDb, run, EXIT, evaluateSchema } from './preflight.mjs';
 
 /** 截获 stderr，避免测试污染输出，同时用于断言日志内容 */
 function capture(fn) {
@@ -29,13 +29,13 @@ test('1. 配置齐全 → 无错误无警告', () => {
   assert.deepEqual(r.warnings, []);
 });
 
-// ---------- 2 缺失 ----------
-test('2. 缺 JWT_SECRET → missing', () => {
+// ---------- 2 缺失 → 只 WARN（应用会随机生成） ----------
+test('2. 缺 JWT_SECRET → 只 WARN(generated-random)，不拦启动', () => {
   const { JWT_SECRET, ...env } = baseEnv;
   const r = checkConfig(env);
-  assert.equal(r.errors.length, 1);
-  assert.equal(r.errors[0].key, 'JWT_SECRET');
-  assert.equal(r.errors[0].reason, 'missing');
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.warnings[0]?.key, 'JWT_SECRET');
+  assert.equal(r.warnings[0]?.reason, 'generated-random');
 });
 
 // ---------- 3 仓库默认值 ----------
@@ -172,6 +172,39 @@ test('16. 脚本被拷到别处（无 node_modules/pg）→ rc2 且提示可读'
   assert.equal(r.status, EXIT.CONFIG);
   assert.match(r.stderr, /请在 server 目录或 api 镜像内运行/);
   assert.doesNotMatch(r.stderr, /MODULE_NOT_FOUND/); // 不允许把 Node 原生错误抛给运维
+});
+
+// ---------- 17 PORT/JWT 全空 + --only=config → rc0 ----------
+test('17. 只给 DB 变量、PORT 与 JWT_SECRET 为空 → rc0（不打死默认部署）', async () => {
+  const env = { NODE_ENV: 'production', PGHOST: 'db', PGPORT: '5432', PGUSER: 'u', PGPASSWORD: '***', PGDATABASE: 'd' };
+  const { result, out } = await capture(() => run(['--only=config'], env));
+  assert.equal(result, EXIT.OK);
+  assert.match(out, /未设置 —— 本次将随机生成/);
+});
+
+// ---------- 18 artifacts 默认关闭、显式才开 ----------
+test('18. 没有 dist 的目录里：--only=config → rc0；--only=artifacts → rc5', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { copyFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const here = fileURLToPath(new URL('.', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'pf-nodist-'));
+  copyFileSync(join(here, 'preflight.mjs'), join(dir, 'preflight.mjs'));
+
+  // 默认不跑 artifacts：即使用默认 distDir（不存在）也不该失败
+  const a = spawnSync(process.execPath, ['preflight.mjs', '--only=config'], { cwd: dir, env: { ...baseEnv }, encoding: 'utf8' });
+  assert.equal(a.status, EXIT.OK, a.stderr);
+
+  // 显式开启 artifacts：dist 不存在 → rc5
+  const b = spawnSync(process.execPath, ['preflight.mjs', '--only=artifacts'], { cwd: dir, env: { ...baseEnv }, encoding: 'utf8' });
+  assert.equal(b.status, EXIT.ARTIFACTS, b.stderr);
+});
+
+// ---------- 19 空库 = 首次启动，不判失败 ----------
+test('19. 空库（0 张表）→ skip-first-run；有表但缺基线 → fail', () => {
+  assert.deepEqual(evaluateSchema(0, { ok: false, missing: ['users'] }), { action: 'skip-first-run' });
+  assert.deepEqual(evaluateSchema(42, { ok: true, missing: [] }), { action: 'ok' });
+  assert.deepEqual(evaluateSchema(42, { ok: false, missing: ['users'] }), { action: 'fail', missing: ['users'] });
 });
 
 // ---------- 14 日志不含密钥值 ----------

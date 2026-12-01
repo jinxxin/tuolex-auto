@@ -61,7 +61,8 @@ const DEFAULT_VALUE_PATTERNS = [
   /^easyx-captcha-secret-change-me$/,
 ];
 
-const REQUIRED = ['PORT', 'PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE', 'JWT_SECRET'];
+// PORT 不列入必需：应用侧有默认 3000（config.ts），强制要求会打死默认部署
+const REQUIRED = ['PGHOST', 'PGPORT', 'PGUSER', 'PGPASSWORD', 'PGDATABASE'];
 const TOKENS = ['INTERNAL_TOKEN', 'EXTERNAL_TOKEN', 'CAPTCHA_SECRET'];
 
 /** 建议长度（低于此值只 WARN，PREFLIGHT_STRICT=1 才硬失败） */
@@ -86,23 +87,40 @@ export function checkConfig(env = process.env, { strict = false } = {}) {
     else if (isDefaultLike(v)) errors.push({ key, reason: 'repository-default' });
   }
 
+  // PORT：配了就验范围，没配按 3000（与应用 config.ts 对齐），不报错
+  const port = env.PORT;
+  if (port != null && port !== '') {
+    const n = Number(port);
+    if (!Number.isInteger(n) || n < 1 || n > 65535) errors.push({ key: 'PORT', reason: 'invalid-port' });
+  }
+
+  // JWT_SECRET：缺失不拦（应用会随机生成并 warn），但默认值/过短要管
+  const jwt = env.JWT_SECRET;
+  if (jwt == null || jwt === '') {
+    warnings.push({ key: 'JWT_SECRET', reason: 'generated-random' });
+  } else if (isDefaultLike(jwt)) {
+    errors.push({ key: 'JWT_SECRET', reason: 'repository-default' });
+  } else if (jwt.length < (MIN_LEN.JWT_SECRET ?? 0)) {
+    warnings.push({ key: 'JWT_SECRET', reason: 'short' });
+  }
+
   // token 类：配了就必须像样；没配说明该模块未启用，不拦
   for (const key of TOKENS) {
     const v = env[key];
     if (v == null || v === '') continue;
     if (isDefaultLike(v)) errors.push({ key, reason: 'repository-default' });
+    else if (v.length < TOKEN_MIN_LEN) warnings.push({ key, reason: 'short' });
   }
 
-  // 强度：两段制 —— 首版只 WARN，避免存量安装一升级就起不来
-  const short = [];
-  const jwt = env.JWT_SECRET;
-  if (jwt && !isDefaultLike(jwt) && jwt.length < (MIN_LEN.JWT_SECRET ?? 0)) short.push({ key: 'JWT_SECRET', reason: 'short' });
-  for (const key of TOKENS) {
-    const v = env[key];
-    if (v && !isDefaultLike(v) && v.length < TOKEN_MIN_LEN) short.push({ key, reason: 'short' });
+  if (strict) {
+    // 严格模式只把「过短」升级为错误；「缺失随机生成」仍不拦（那是应用既定行为）
+    for (let i = warnings.length - 1; i >= 0; i--) {
+      if (warnings[i].reason === 'short') {
+        errors.push(warnings[i]);
+        warnings.splice(i, 1);
+      }
+    }
   }
-  if (strict) errors.push(...short);
-  else warnings.push(...short);
 
   return { errors, warnings };
 }
@@ -134,6 +152,17 @@ export function compareSchema(actual, baseline) {
     return { ok: false, missing: [], reason: 'baseline-invalid' };
   }
   return { ok: missing.length === 0, missing };
+}
+
+/**
+ * 纯函数：schema 判定要区分「空库首次启动」与「老库缺表」。
+ * 空库 = 应用启动后会自己 initSchema 建表，不能拦；有表但缺基线表 = 真问题。
+ * @param {number} tableCount public schema 下的表数量
+ * @param {{ok:boolean, missing:string[]}} cmp compareSchema 的结果
+ */
+export function evaluateSchema(tableCount, cmp) {
+  if (tableCount === 0) return { action: 'skip-first-run' };
+  return cmp.ok ? { action: 'ok' } : { action: 'fail', missing: cmp.missing };
 }
 
 /** 纯函数：产物检查（只两条，规则扫描只在构建期 check-dist-secrets.mjs） */
@@ -193,9 +222,15 @@ function fatalJson(checkName, code, extra = {}) {
 }
 
 export async function run(argv = process.argv.slice(2), env = process.env) {
-  const only = (argv.find((a) => a.startsWith('--only='))?.split('=')[1] ?? '').split(',').filter(Boolean);
-  const enabled = (name) => only.length === 0 || only.includes(name);
-  const distDir = argv.find((a) => a.startsWith('--dist='))?.split('=')[1] ?? 'dist';
+  const onlyArg = argv.find((a) => a.startsWith('--only='))?.split('=')[1] ?? '';
+  const onlyList = onlyArg.split(',').map((x) => x.trim()).filter(Boolean);
+  const explicitDist = argv.find((a) => a.startsWith('--dist='))?.split('=')[1];
+  // 默认只跑 config/db/schema。artifacts 必须显式开启：api 镜像里没有 index.html，
+  // 默认开启会让「docker compose up」必然 rc5 退出。
+  const checks = new Set(onlyList.length > 0 ? onlyList : ['config', 'db', 'schema']);
+  if (explicitDist) checks.add('artifacts');
+  const enabled = (name) => checks.has(name);
+  const distDir = explicitDist ?? 'dist';
   const strict = env.PREFLIGHT_STRICT === '1';
   const skip = new Set((env.PREFLIGHT_SKIP ?? '').split(',').map((s) => s.trim()).filter(Boolean));
   const timeoutMs = Number(env.PREFLIGHT_DB_TIMEOUT_MS ?? 30000);
@@ -214,7 +249,13 @@ export async function run(argv = process.argv.slice(2), env = process.env) {
   // ---- 配置 ----
   if (enabled('config')) {
     const { errors, warnings } = checkConfig(env, { strict });
-    for (const w of warnings) log(`[preflight] WARN config.${w.key}: *** — 建议轮换为更长的随机串（本版不强制）`);
+    for (const w of warnings) {
+      if (w.reason === 'generated-random') {
+        log(`[preflight] WARN config.${w.key}: 未设置 —— 本次将随机生成，重启后登录态失效；生产请固定 32+ 随机串`);
+      } else {
+        log(`[preflight] WARN config.${w.key}: *** — 建议轮换为更长的随机串（本版不强制）`);
+      }
+    }
     if (errors.length > 0) {
       log(`[preflight] FAIL config.${errors.map((e) => e.key).join(',')}`);
       fatalJson('config', EXIT.CONFIG, { missing: errors.map((e) => e.key), reason: errors[0].reason });
@@ -262,8 +303,12 @@ export async function run(argv = process.argv.slice(2), env = process.env) {
           return EXIT.SCHEMA;
         }
         const actual = await fetchActualSchema(pool);
-        const cmp = compareSchema(actual, baseline);
-        if (!cmp.ok) {
+        const tableCount = new Set(actual.map((r) => r.table)).size;
+        const decision = evaluateSchema(tableCount, compareSchema(actual, baseline));
+        if (decision.action === 'skip-first-run') {
+          log('[preflight] WARN schema: 空库（0 张表）—— 视为首次启动，应用将自动建表');
+        } else if (decision.action === 'fail') {
+          const cmp = { ok: false, missing: decision.missing };
           log(`[preflight] FAIL schema: missing=${cmp.missing.join(',')}`);
           fatalJson('schema', EXIT.SCHEMA, { reason: 'missing', missing: cmp.missing });
           await pool.end().catch(() => {});
