@@ -137,6 +137,24 @@ test('13. 基线只锁 users 三列时，其他表多/少列都不报', () => {
   assert.equal(compareSchema(actual, baseline).ok, true);
 });
 
+// ---------- 15 整张表缺失（覆盖「只锁表存在」） ----------
+test('15. 缺整张 trace_links 表 → missing 含表名', () => {
+  const actual = [
+    { table: 'users', column: 'username' },
+    { table: 'users', column: 'passwordHash' },
+    { table: 'users', column: 'role' },
+  ];
+  const baseline = {
+    tables: {
+      users: { columns: ['username', 'passwordHash', 'role'] },
+      trace_links: {},
+    },
+  };
+  const r = compareSchema(actual, baseline);
+  assert.equal(r.ok, false);
+  assert.deepEqual(r.missing, ['trace_links']);
+});
+
 // ---------- 14 日志不含密钥值 ----------
 test('14. 失败日志不含任何 env 值（含密码与 host）', async () => {
   const secret = 'S3cr3t-Value-Should-Never-Appear';
