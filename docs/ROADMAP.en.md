@@ -8,6 +8,7 @@ The Community Edition is maintained on a best-effort basis and absorbs upstream 
 ## Near term (v0.1.x)
 
 - [x] Upgrade the editor to Tiptap 3 (clears the current single moderate dependency advisory)
+- [x] Compliance remediation: remove transcribed third-party process catalogs; customer-supplied import (v0.1.2)
 - [ ] Prebuilt images for linux/arm64 (Apple Silicon / ARM servers)
 - [ ] More English issue templates and documentation (first batch done)
 - [ ] Startup self-check hints (port / JWT_SECRET / database version)
