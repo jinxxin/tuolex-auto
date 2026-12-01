@@ -155,6 +155,25 @@ test('15. 缺整张 trace_links 表 → missing 含表名', () => {
   assert.deepEqual(r.missing, ['trace_links']);
 });
 
+// ---------- 16 拷到没有 pg 的目录运行 → rc2 + 人话 ----------
+test('16. 脚本被拷到别处（无 node_modules/pg）→ rc2 且提示可读', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const { copyFileSync } = await import('node:fs');
+  const { fileURLToPath } = await import('node:url');
+  const here = fileURLToPath(new URL('.', import.meta.url));
+  const dir = mkdtempSync(join(tmpdir(), 'pf-nopg-'));
+  copyFileSync(join(here, 'preflight.mjs'), join(dir, 'preflight.mjs'));
+
+  const r = spawnSync(process.execPath, ['preflight.mjs', '--only=db'], {
+    cwd: dir,
+    env: { ...baseEnv },
+    encoding: 'utf8',
+  });
+  assert.equal(r.status, EXIT.CONFIG);
+  assert.match(r.stderr, /请在 server 目录或 api 镜像内运行/);
+  assert.doesNotMatch(r.stderr, /MODULE_NOT_FOUND/); // 不允许把 Node 原生错误抛给运维
+});
+
 // ---------- 14 日志不含密钥值 ----------
 test('14. 失败日志不含任何 env 值（含密码与 host）', async () => {
   const secret = 'S3cr3t-Value-Should-Never-Appear';

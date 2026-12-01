@@ -232,7 +232,7 @@ export async function run(argv = process.argv.slice(2), env = process.env) {
       try {
         pg = loadPg();
       } catch (e) {
-        log('[preflight] FAIL runtime: 找不到 server/package.json（请在 server 目录或镜像内运行）');
+        log('[preflight] FAIL runtime: 请在 server 目录或 api 镜像内运行（未找到 node_modules/pg）');
         fatalJson('runtime', EXIT.CONFIG, { reason: e?.code ?? 'SERVER_ROOT_NOT_FOUND' });
         return EXIT.CONFIG;
       }
