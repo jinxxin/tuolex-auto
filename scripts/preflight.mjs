@@ -160,9 +160,21 @@ export function compareSchema(actual, baseline) {
  * @param {number} tableCount public schema 下的表数量
  * @param {{ok:boolean, missing:string[]}} cmp compareSchema 的结果
  */
-export function evaluateSchema(tableCount, cmp) {
+export function evaluateSchema(tableCount, cmp, { strict = false } = {}) {
   if (tableCount === 0) return { action: 'skip-first-run' };
-  return cmp.ok ? { action: 'ok' } : { action: 'fail', missing: cmp.missing };
+  const missing = cmp.missing ?? [];
+  if (missing.length === 0) return { action: 'ok' };
+
+  // 缺列 vs 缺表要分开：列改/删列 initSchema 修不了，是真漂移；
+  // 缺表 initSchema 会 CREATE TABLE IF NOT EXISTS 建好，升级路径必须放行。
+  const missingColumns = missing.filter((m) => m.includes('.'));
+  const missingTables = missing.filter((m) => !m.includes('.'));
+
+  if (missingColumns.length > 0) {
+    return { action: 'fail', missing, missingColumns, missingTables };
+  }
+  if (strict) return { action: 'fail', missing, missingColumns, missingTables };
+  return { action: 'warn', missing, missingTables };
 }
 
 /** 纯函数：产物检查（只两条，规则扫描只在构建期 check-dist-secrets.mjs） */
@@ -304,13 +316,17 @@ export async function run(argv = process.argv.slice(2), env = process.env) {
         }
         const actual = await fetchActualSchema(pool);
         const tableCount = new Set(actual.map((r) => r.table)).size;
-        const decision = evaluateSchema(tableCount, compareSchema(actual, baseline));
+        const schemaStrict = env.PREFLIGHT_SCHEMA_STRICT === '1';
+        const decision = evaluateSchema(tableCount, compareSchema(actual, baseline), { strict: schemaStrict });
         if (decision.action === 'skip-first-run') {
           log('[preflight] WARN schema: 空库（0 张表）—— 视为首次启动，应用将自动建表');
+        } else if (decision.action === 'warn') {
+          log(`[preflight] WARN schema: 缺少表 ${decision.missingTables.join(',')} —— 应用启动时会自动创建；若怀疑误删，请先核对备份`);
         } else if (decision.action === 'fail') {
           const cmp = { ok: false, missing: decision.missing };
-          log(`[preflight] FAIL schema: missing=${cmp.missing.join(',')}`);
-          fatalJson('schema', EXIT.SCHEMA, { reason: 'missing', missing: cmp.missing });
+          const why = (decision.missingColumns ?? []).length > 0 ? 'missing-columns' : 'missing-tables(strict)';
+          log(`[preflight] FAIL schema: ${why} missing=${cmp.missing.join(',')}`);
+          fatalJson('schema', EXIT.SCHEMA, { reason: why, missing: cmp.missing });
           await pool.end().catch(() => {});
           return EXIT.SCHEMA;
         }

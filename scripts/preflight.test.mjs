@@ -200,11 +200,31 @@ test('18. 没有 dist 的目录里：--only=config → rc0；--only=artifacts �
   assert.equal(b.status, EXIT.ARTIFACTS, b.stderr);
 });
 
-// ---------- 19 空库 = 首次启动，不判失败 ----------
-test('19. 空库（0 张表）→ skip-first-run；有表但缺基线 → fail', () => {
+// ---------- 19 空库 = 首次启动 ----------
+test('19. 空库（0 张表）→ skip-first-run；完全匹配 → ok', () => {
   assert.deepEqual(evaluateSchema(0, { ok: false, missing: ['users'] }), { action: 'skip-first-run' });
   assert.deepEqual(evaluateSchema(42, { ok: true, missing: [] }), { action: 'ok' });
-  assert.deepEqual(evaluateSchema(42, { ok: false, missing: ['users'] }), { action: 'fail', missing: ['users'] });
+});
+
+// ---------- 20 缺表 vs 缺列：升级必须能过，列漂移必须拦 ----------
+test('20. 缺表默认 WARN 放行 / strict 才 rc4；缺列默认即 fail', () => {
+  // 升级路径：少一张表 → 默认 warn（initSchema 会建）
+  assert.deepEqual(evaluateSchema(49, { ok: false, missing: ['trace_links'] }),
+    { action: 'warn', missing: ['trace_links'], missingTables: ['trace_links'] });
+
+  // 想硬钉缺表 → PREFLIGHT_SCHEMA_STRICT=1
+  assert.equal(evaluateSchema(49, { ok: false, missing: ['trace_links'] }, { strict: true }).action, 'fail');
+
+  // 缺列（users.role）→ 默认即 fail，不受 strict 影响
+  const col = evaluateSchema(49, { ok: false, missing: ['users.role'] });
+  assert.equal(col.action, 'fail');
+  assert.deepEqual(col.missingColumns, ['users.role']);
+
+  // 表 + 列同时缺 → 以列为准（fail）
+  const both = evaluateSchema(49, { ok: false, missing: ['users.role', 'trace_links'] });
+  assert.equal(both.action, 'fail');
+  assert.deepEqual(both.missingColumns, ['users.role']);
+  assert.deepEqual(both.missingTables, ['trace_links']);
 });
 
 // ---------- 14 日志不含密钥值 ----------
