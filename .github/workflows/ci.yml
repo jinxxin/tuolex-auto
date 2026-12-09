@@ -77,11 +77,32 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@v3
+
+      # 仓库转入组织后 gitleaks-action@v3 要求 GITLEAKS_LICENSE，社区版改用
+      # 官方 gitleaks CLI（MIT，无需 license key），扫描范围与之前一致：
+      # PR 扫 base..merge，push 扫 before..sha；初始分支回退为工作区扫描。
+      - name: Install gitleaks
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_VERSION: "8.30.1"
+        run: |
+          set -euo pipefail
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar -xz -C /usr/local/bin gitleaks
+          gitleaks version
+
+      - name: gitleaks scan
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BASE_SHA:-}" ] || printf '%s' "$BASE_SHA" | grep -Eq '^0+$'; then
+            echo "No usable base commit; scanning working tree"
+            gitleaks dir . --config .gitleaks.toml --redact --no-banner -v
+          else
+            echo "Scanning ${BASE_SHA}..${HEAD_SHA}"
+            gitleaks git --log-opts="${BASE_SHA}..${HEAD_SHA}" --config .gitleaks.toml --redact --no-banner -v
+          fi
 
   docker:
     runs-on: ubuntu-latest
