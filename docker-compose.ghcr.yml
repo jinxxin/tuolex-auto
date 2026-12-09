@@ -18,7 +18,7 @@ services:
     restart: unless-stopped
 
   api:
-    image: ghcr.io/${GHCR_OWNER:-jinxxin}/tuolex-auto-api:${TOULEX_VERSION:-latest}
+    image: ghcr.io/${GHCR_OWNER:-tuolex}/tuolex-auto-api:${TOULEX_VERSION:-latest}
     environment:
       PGHOST: db
       PGPORT: 5432
@@ -39,7 +39,7 @@ services:
     restart: unless-stopped
 
   web:
-    image: ghcr.io/${GHCR_OWNER:-jinxxin}/tuolex-auto-web:${TOULEX_VERSION:-latest}
+    image: ghcr.io/${GHCR_OWNER:-tuolex}/tuolex-auto-web:${TOULEX_VERSION:-latest}
     ports:
       - "${WEB_PORT:-8087}:80"
     depends_on:

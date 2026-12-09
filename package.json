@@ -7,10 +7,10 @@
   "author": "Jin Xin <jinxxin@live.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jinxxin/tuolex-auto.git"
+    "url": "git+https://github.com/tuolex/tuolex-auto.git"
   },
   "bugs": {
-    "url": "https://github.com/jinxxin/tuolex-auto/issues"
+    "url": "https://github.com/tuolex/tuolex-auto/issues"
   },
   "homepage": "https://tuolex.com",
   "type": "module",
