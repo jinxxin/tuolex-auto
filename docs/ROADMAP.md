@@ -28,4 +28,4 @@
 
 ## 怎么影响路线图
 
-在 [Discussions](https://github.com/jinxxin/tuolex-auto/discussions) 或 issue 里说清楚「你要解决的问题」，比说「加个功能」有用得多。
+在 [Discussions](https://github.com/tuolex/tuolex-auto/discussions) 或 issue 里说清楚「你要解决的问题」，比说「加个功能」有用得多。

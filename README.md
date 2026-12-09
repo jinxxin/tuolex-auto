@@ -3,8 +3,8 @@
 
 **简体中文** ｜ [English](#english)
 
-[![ci](https://github.com/jinxxin/tuolex-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/jinxxin/tuolex-auto/actions/workflows/ci.yml)
-[![release](https://img.shields.io/github/v/release/jinxxin/tuolex-auto?display_name=tag)](https://github.com/jinxxin/tuolex-auto/releases)
+[![ci](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml/badge.svg)](https://github.com/tuolex/tuolex-auto/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/tuolex/tuolex-auto?display_name=tag)](https://github.com/tuolex/tuolex-auto/releases)
 [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 > 汽车软件过程与证据管理工具，自托管、可审计、无遥测。
@@ -42,14 +42,14 @@ FMEDA 硬件度量、FTA、DFA、Safety Case、确认措施、安全计划）。
 ### 2. 拿到代码
 
 ```bash
-git clone https://github.com/jinxxin/tuolex-auto.git
+git clone https://github.com/tuolex/tuolex-auto.git
 cd tuolex-auto
 ```
 
 GitHub 访问不稳定时，用 tarball 兜底：
 
 ```bash
-curl -L https://api.github.com/repos/jinxxin/tuolex-auto/tarball/main | tar xz --strip-components=1
+curl -L https://api.github.com/repos/tuolex/tuolex-auto/tarball/main | tar xz --strip-components=1
 cd tuolex-auto
 ```
 
@@ -218,14 +218,14 @@ commercial edition; please contact the author for details.
 #### 2. Get the code
 
 ```bash
-git clone https://github.com/jinxxin/tuolex-auto.git
+git clone https://github.com/tuolex/tuolex-auto.git
 cd tuolex-auto
 ```
 
 If GitHub is unreliable, use the tarball fallback:
 
 ```bash
-curl -L https://api.github.com/repos/jinxxin/tuolex-auto/tarball/main | tar xz --strip-components=1
+curl -L https://api.github.com/repos/tuolex/tuolex-auto/tarball/main | tar xz --strip-components=1
 cd tuolex-auto
 ```
 

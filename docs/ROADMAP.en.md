@@ -29,4 +29,4 @@ The Community Edition is maintained on a best-effort basis and absorbs upstream 
 
 ## How to influence the roadmap
 
-Describe **the problem you are trying to solve** in [Discussions](https://github.com/jinxxin/tuolex-auto/discussions) or an issue — that is far more useful than "add feature X".
+Describe **the problem you are trying to solve** in [Discussions](https://github.com/tuolex/tuolex-auto/discussions) or an issue — that is far more useful than "add feature X".
